@@ -1,0 +1,1191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>农学复盘卡片</title>
+  <style>
+    :root {
+      --bg: #f3f1e8;
+      --bg-glow: rgba(84, 123, 96, 0.12);
+      --panel: #fffdf7;
+      --panel-strong: #ffffff;
+      --text: #1f2822;
+      --muted: #667068;
+      --border: #d7dbd2;
+      --border-strong: #bcc6bc;
+      --accent: #2f684b;
+      --accent-hover: #24553c;
+      --accent-soft: #e6efe8;
+      --accent-text: #ffffff;
+      --warn: #835a0c;
+      --warn-bg: #fff3d4;
+      --warn-border: #e4c579;
+      --shadow: 0 12px 32px rgba(43, 59, 48, 0.09);
+      --shadow-sm: 0 4px 14px rgba(43, 59, 48, 0.07);
+      --radius: 18px;
+      --sidebar: 316px;
+      --reading-size: 17px;
+      color-scheme: light;
+      font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111713;
+        --bg-glow: rgba(103, 161, 126, 0.12);
+        --panel: #18201b;
+        --panel-strong: #1d2721;
+        --text: #e9efe9;
+        --muted: #aab7ad;
+        --border: #303d34;
+        --border-strong: #455347;
+        --accent: #78bd93;
+        --accent-hover: #94d1ab;
+        --accent-soft: #22382b;
+        --accent-text: #102017;
+        --warn: #e8c873;
+        --warn-bg: #302817;
+        --warn-border: #6e5a28;
+        --shadow: 0 12px 32px rgba(0, 0, 0, 0.26);
+        --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.2);
+        color-scheme: dark;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 8% 2%, var(--bg-glow), transparent 31rem),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.72;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, summary:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+      outline-offset: 2px;
+    }
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      min-height: 72px;
+      padding: 12px clamp(16px, 3vw, 36px);
+      border-bottom: 1px solid color-mix(in srgb, var(--border) 82%, transparent);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(18px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px 13px 13px 4px;
+      display: grid;
+      place-items: center;
+      flex: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+    .brand-title { font-size: 1.08rem; font-weight: 700; letter-spacing: 0.01em; }
+    .brand-sub { color: var(--muted); font-size: 0.76rem; margin-top: -3px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .focus-controls { display: none; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .font-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--panel);
+    }
+    .font-btn {
+      min-width: 34px;
+      min-height: 31px;
+      padding: 3px 7px;
+      border: 0;
+      border-radius: 8px;
+      color: var(--text);
+      background: transparent;
+      font-weight: 700;
+    }
+    .font-btn:hover { background: var(--accent-soft); }
+    .font-size-label {
+      min-width: 49px;
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .focus-count {
+      color: var(--muted);
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+    .view-tabs {
+      display: inline-flex;
+      gap: 3px;
+      padding: 4px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .view-tab {
+      border: 0;
+      border-radius: 9px;
+      padding: 7px 12px;
+      color: var(--muted);
+      background: transparent;
+      white-space: nowrap;
+    }
+    .view-tab.active { color: var(--accent-text); background: var(--accent); }
+    .quiet-btn {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 12px;
+      color: var(--text);
+      background: var(--panel);
+    }
+    .quiet-btn:hover { border-color: var(--border-strong); background: var(--accent-soft); }
+    .app-layout {
+      display: grid;
+      grid-template-columns: var(--sidebar) minmax(0, 1fr);
+      gap: 22px;
+      width: min(1480px, 100%);
+      margin: 0 auto;
+      padding: 22px clamp(14px, 2.6vw, 34px) 56px;
+      align-items: start;
+    }
+    .sidebar {
+      position: sticky;
+      top: 94px;
+      max-height: calc(100vh - 112px);
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow-sm);
+      padding: 16px;
+      scrollbar-width: thin;
+    }
+    .search-wrap { position: relative; }
+    .search-input {
+      width: 100%;
+      padding: 11px 38px 11px 13px;
+      color: var(--text);
+      background: var(--panel-strong);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .search-input::placeholder { color: var(--muted); }
+    .search-count {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.76rem;
+      pointer-events: none;
+    }
+    .sidebar-summary {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 2px 10px;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+    .sidebar-summary strong { color: var(--text); }
+    .bulk-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 13px;
+    }
+    .bulk-actions button {
+      min-height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      background: transparent;
+    }
+    .bulk-actions button:hover { background: var(--accent-soft); border-color: var(--border-strong); }
+    .sidebar-focus {
+      position: sticky;
+      bottom: -16px;
+      z-index: 2;
+      width: calc(100% + 32px);
+      margin: 15px -16px -16px;
+      padding: 14px 16px 16px;
+      border-top: 1px solid var(--border);
+      background: linear-gradient(to top, var(--panel) 72%, color-mix(in srgb, var(--panel) 78%, transparent));
+    }
+    .sidebar-focus .primary-btn { width: 100%; min-height: 43px; }
+    .sidebar-focus .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .subject-block { margin: 15px 0 19px; }
+    .subject-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 7px;
+    }
+    .subject-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.94rem;
+    }
+    .subject-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex: none;
+    }
+    .subject-select {
+      padding: 4px 8px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--accent);
+      font-size: 0.78rem;
+    }
+    .subject-select:hover { background: var(--accent-soft); }
+    .chapter-list { display: grid; gap: 4px; }
+    .chapter-row {
+      display: grid;
+      grid-template-columns: 22px minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: start;
+      padding: 8px 8px;
+      border-radius: 10px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .chapter-row:hover { background: var(--accent-soft); }
+    .chapter-row.selected { background: var(--accent-soft); }
+    .chapter-row input {
+      width: 17px;
+      height: 17px;
+      margin: 3px 0 0;
+      accent-color: var(--accent);
+    }
+    .chapter-row-title { font-size: 0.87rem; line-height: 1.42; }
+    .chapter-row-meta { color: var(--muted); font-size: 0.72rem; margin-top: 2px; }
+    .mastered-dot {
+      width: 7px;
+      height: 7px;
+      margin-top: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.25;
+    }
+    .mastered-dot.on { opacity: 1; }
+    .main { min-width: 0; }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 2px 0 15px;
+      flex-wrap: wrap;
+    }
+    .page-title { margin: 0; font-size: clamp(1.45rem, 2.2vw, 2.1rem); line-height: 1.2; }
+    .page-sub { margin: 5px 0 0; color: var(--muted); font-size: 0.88rem; }
+    .toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .primary-btn {
+      min-height: 39px;
+      padding: 8px 14px;
+      border: 1px solid var(--accent);
+      border-radius: 10px;
+      color: var(--accent-text);
+      background: var(--accent);
+    }
+    .primary-btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .selection-strip {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 13px 15px;
+      margin-bottom: 17px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--panel) 86%, transparent);
+    }
+    .selection-number { font-size: 1.45rem; font-weight: 700; line-height: 1; }
+    .selection-label { color: var(--muted); font-size: 0.8rem; }
+    .progress-shell { height: 7px; overflow: hidden; border-radius: 999px; background: var(--border); }
+    .progress-bar { height: 100%; width: 0; background: var(--accent); transition: width 220ms ease; }
+    .selection-chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; scrollbar-width: thin; }
+    .selection-chip {
+      flex: none;
+      padding: 5px 9px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--text);
+      background: var(--panel);
+      font-size: 0.76rem;
+      text-decoration: none;
+    }
+    .selection-chip:hover { border-color: var(--accent); }
+    .card {
+      margin-bottom: 22px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      scroll-margin-top: 92px;
+    }
+    .subject-reading-block { margin-bottom: 30px; }
+    .subject-reading-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 9px 4px 13px;
+      border-bottom: 2px solid var(--accent);
+      margin-bottom: 13px;
+    }
+    .subject-reading-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .subject-index {
+      display: grid;
+      place-items: center;
+      width: 31px;
+      height: 31px;
+      border-radius: 10px 10px 10px 3px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex: none;
+    }
+    .subject-reading-title {
+      margin: 0;
+      font-size: clamp(1.25rem, 2vw, 1.55rem);
+      line-height: 1.25;
+    }
+    .subject-reading-meta {
+      color: var(--muted);
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+    .card-head {
+      padding: 22px clamp(18px, 3vw, 30px) 18px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent-soft) 58%, var(--panel)), var(--panel));
+    }
+    .card-kicker { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+    .time-label { color: var(--muted); font-size: 0.76rem; }
+    .card-title { margin: 0; font-size: clamp(1.22rem, 2vw, 1.7rem); line-height: 1.32; }
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
+      padding: 5px 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      color: var(--text);
+      background: transparent;
+      font-size: 0.76rem;
+    }
+    .mini-btn:hover { background: var(--accent-soft); }
+    .mastery-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 0.76rem;
+      user-select: none;
+    }
+    .mastery-toggle input { width: 16px; height: 16px; accent-color: var(--accent); }
+    .card-note {
+      margin: 0;
+      padding: 12px clamp(18px, 3vw, 30px);
+      color: var(--warn);
+      background: var(--warn-bg);
+      border-bottom: 1px solid var(--warn-border);
+      font-size: 0.84rem;
+    }
+    .card-body { padding: 6px clamp(18px, 3vw, 32px) 28px; }
+    .card-body { font-size: var(--reading-size); }
+    .card-body h3 {
+      margin: 27px 0 13px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border);
+      font-size: 1.06em;
+      line-height: 1.4;
+    }
+    .card-body h4 { margin: 22px 0 10px; font-size: 1em; }
+    .card-body p { margin: 10px 0; }
+    .card-body strong { font-weight: 700; color: color-mix(in srgb, var(--text) 92%, var(--accent)); }
+    .card-body ul, .card-body ol { margin: 10px 0 14px; padding-left: 1.45rem; }
+    .card-body li { margin: 5px 0; }
+    .card-body li.nested { margin-left: 1rem; }
+    .card-body code {
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: var(--accent-soft);
+      color: var(--text);
+      font-family: "Cascadia Code", "Consolas", monospace;
+      font-size: 0.88em;
+    }
+    .card-body pre {
+      overflow-x: auto;
+      padding: 13px 15px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: color-mix(in srgb, var(--bg) 55%, var(--panel));
+    }
+    .card-body pre code { padding: 0; background: none; }
+    .table-wrap { overflow-x: auto; margin: 14px 0 18px; border: 1px solid var(--border); border-radius: 11px; }
+    table { width: 100%; border-collapse: collapse; min-width: 520px; }
+    th, td { padding: 9px 11px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+    th { background: var(--accent-soft); font-weight: 700; }
+    tr:last-child td { border-bottom: 0; }
+    .empty {
+      min-height: 54vh;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 48px 20px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      background: color-mix(in srgb, var(--panel) 72%, transparent);
+    }
+    .empty-inner { max-width: 560px; }
+    .empty-number {
+      display: inline-grid;
+      place-items: center;
+      width: 82px;
+      height: 82px;
+      margin-bottom: 18px;
+      border-radius: 28px 28px 28px 8px;
+      color: var(--accent-text);
+      background: var(--accent);
+      font-size: 2rem;
+      font-weight: 700;
+    }
+    .empty h2 { margin: 0 0 8px; font-size: 1.35rem; }
+    .empty p { margin: 0 auto 20px; color: var(--muted); }
+    .subject-overview {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 16px 0 21px;
+    }
+    .subject-pill {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--muted);
+      background: var(--panel);
+      font-size: 0.78rem;
+    }
+    .guides-view { display: grid; gap: 14px; }
+    .guide-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+    .guide-card summary {
+      padding: 15px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      background: color-mix(in srgb, var(--accent-soft) 55%, var(--panel));
+    }
+    .guide-card .card-body { padding-top: 6px; }
+    .corrections-dialog {
+      width: min(720px, calc(100vw - 28px));
+      max-height: calc(100vh - 42px);
+      padding: 0;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+    .corrections-dialog::backdrop { background: rgba(11, 18, 13, 0.56); backdrop-filter: blur(4px); }
+    .dialog-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .dialog-head h2 { margin: 0; font-size: 1.2rem; }
+    .dialog-body { padding: 18px 20px 24px; }
+    .correction-item {
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .correction-item:last-child { border-bottom: 0; }
+    .correction-item h3 { margin: 0 0 5px; font-size: 0.96rem; }
+    .correction-item p { margin: 0; color: var(--muted); font-size: 0.88rem; }
+    .footer {
+      padding: 22px 6px 0;
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-align: center;
+    }
+    .footer a { color: var(--accent); }
+    [hidden] { display: none !important; }
+    body.focus-mode .app-header {
+      min-height: 58px;
+      padding-top: 9px;
+      padding-bottom: 9px;
+    }
+    body.focus-mode .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 11px 11px 11px 4px;
+    }
+    body.focus-mode .brand-title { font-size: 0.98rem; }
+    body.focus-mode .brand-sub,
+    body.focus-mode .header-actions { display: none; }
+    body.focus-mode .focus-controls { display: flex; }
+    body.focus-mode .app-layout {
+      display: block;
+      width: min(1320px, 100%);
+      padding-top: 12px;
+    }
+    body.focus-mode .sidebar,
+    body.focus-mode .toolbar,
+    body.focus-mode .selection-strip,
+    body.focus-mode .footer { display: none !important; }
+    body.focus-mode .main { width: 100%; }
+    body.focus-mode .card {
+      margin-bottom: 18px;
+      border-radius: 12px;
+      box-shadow: none;
+    }
+    body.focus-mode .subject-reading-block { margin-bottom: 27px; }
+    body.focus-mode .subject-reading-head {
+      position: sticky;
+      top: 58px;
+      z-index: 8;
+      margin-bottom: 12px;
+      padding: 10px 4px 11px;
+      background: color-mix(in srgb, var(--bg) 94%, transparent);
+      backdrop-filter: blur(14px);
+    }
+    body.focus-mode .card-head {
+      padding: 17px clamp(18px, 3vw, 30px) 14px;
+      background: var(--panel);
+    }
+    body.focus-mode .card-kicker { display: none; }
+    body.focus-mode .card-title { font-size: clamp(1.25rem, 2vw, 1.55rem); }
+    body.focus-mode .card-actions { margin-top: 7px; }
+    body.focus-mode .card-actions .mini-btn { display: none; }
+    body.focus-mode .card-body { padding-top: 2px; }
+    body.focus-mode .card-body p { margin: 11px 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .app-layout, .sidebar, .card, .app-header { transition: padding 180ms ease, margin 180ms ease, width 180ms ease; }
+    }
+    @media (max-width: 880px) {
+      .app-header { align-items: flex-start; }
+      .app-layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; max-height: none; }
+      .chapter-list { max-height: 310px; overflow: auto; }
+      .selection-strip { grid-template-columns: auto 1fr; }
+      .selection-chips { grid-column: 1 / -1; }
+      body.focus-mode .app-layout { display: block; }
+    }
+    @media (max-width: 560px) {
+      .app-header { min-height: auto; padding: 12px 14px; }
+      .brand-sub { display: none; }
+      .header-actions { gap: 5px; }
+      .view-tab { padding: 7px 9px; }
+      .app-layout { padding: 14px 10px 40px; }
+      .sidebar { padding: 12px; }
+      .card-head { padding: 18px 16px 15px; }
+      .card-body { padding: 4px 16px 22px; }
+      .toolbar { align-items: flex-start; }
+      .toolbar-actions { width: 100%; }
+      .toolbar-actions button { flex: 1; }
+      body.focus-mode .app-header { align-items: center; }
+      body.focus-mode .focus-controls { gap: 5px; }
+      body.focus-mode .focus-count { display: none; }
+      body.focus-mode .font-size-label { min-width: 42px; }
+      body.focus-mode .app-layout { padding: 8px 0 24px; }
+      body.focus-mode .card { border-left: 0; border-right: 0; border-radius: 0; margin-bottom: 10px; }
+      body.focus-mode .card-body { padding-left: 18px; padding-right: 18px; }
+      body.focus-mode .card-head { padding-left: 18px; padding-right: 18px; }
+      body.focus-mode .subject-reading-head { top: 54px; align-items: center; }
+      body.focus-mode .subject-reading-meta { font-size: 0.72rem; }
+    }
+    @media print {
+      :root { color-scheme: light; }
+      body { background: white; color: black; }
+      .app-header, .sidebar, .selection-strip, .toolbar-actions, .card-actions, .footer, .focus-controls { display: none !important; }
+      .app-layout { display: block; max-width: none; padding: 0; }
+      .card { break-inside: avoid-page; box-shadow: none; border-color: #aaa; }
+      .subject-reading-head { position: static !important; background: transparent !important; }
+      .card-note { color: #5f4308; }
+      .table-wrap { overflow: visible; }
+      table { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">农</div>
+      <div>
+        <div class="brand-title">农学复盘卡片</div>
+        <div class="brand-sub">37 个章节 · 4 门课程 · 自选组合</div>
+      </div>
+    </div>
+    <div class="focus-controls" aria-label="专注阅读工具">
+      <span class="focus-count" id="focusCount"></span>
+      <button class="quiet-btn" type="button" id="openDirectory">目录</button>
+      <div class="font-controls" aria-label="正文字号">
+        <button class="font-btn" type="button" id="decreaseFont" aria-label="减小字号">A−</button>
+        <span class="font-size-label" id="fontSizeLabel">17 px</span>
+        <button class="font-btn" type="button" id="increaseFont" aria-label="增大字号">A+</button>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="view-tabs" role="tablist" aria-label="页面内容">
+        <button class="view-tab active" type="button" data-view="cards" role="tab" aria-selected="true">章节卡片</button>
+        <button class="view-tab" type="button" data-view="guides" role="tab" aria-selected="false">复盘清单</button>
+      </div>
+      <button class="quiet-btn" type="button" id="openCorrections">校对提醒</button>
+    </div>
+  </header>
+
+  <div class="app-layout">
+    <aside class="sidebar" aria-label="章节选择">
+      <div class="search-wrap">
+        <label class="sr-only" for="searchInput">搜索章节</label>
+        <input class="search-input" id="searchInput" type="search" autocomplete="off" placeholder="搜索章节或关键词">
+        <span class="search-count" id="searchCount"></span>
+      </div>
+      <div class="sidebar-summary">
+        <span>已选 <strong id="selectedCount">0</strong> / 37</span>
+        <span id="selectedMinutes">0 分钟</span>
+      </div>
+      <div class="bulk-actions">
+        <button type="button" id="selectAll">全选</button>
+        <button type="button" id="clearAll">清空</button>
+      </div>
+      <div id="chapterTree"></div>
+      <div class="sidebar-focus">
+        <button class="primary-btn" type="button" id="startFocusSidebar" disabled>请先选择章节</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section id="cardsView" role="tabpanel">
+        <div class="toolbar">
+          <div>
+            <h1 class="page-title">今天想复盘哪些章节？</h1>
+            <p class="page-sub">点击左侧章节自由组合；选择会自动保存在当前浏览器。</p>
+          </div>
+          <div class="toolbar-actions">
+            <button class="quiet-btn" type="button" id="printSelected">打印所选</button>
+            <button class="primary-btn" type="button" id="jumpFirst" hidden>进入专注阅读</button>
+          </div>
+        </div>
+        <div class="selection-strip" id="selectionStrip">
+          <div>
+            <div class="selection-number" id="selectionNumber">0</div>
+            <div class="selection-label">已选章节</div>
+          </div>
+          <div>
+            <div class="progress-shell" role="progressbar" aria-label="已掌握章节" aria-valuemin="0" aria-valuemax="37" aria-valuenow="0" id="masteryProgress">
+              <div class="progress-bar" id="masteryProgressBar"></div>
+            </div>
+            <div class="selection-label" id="masteryLabel" style="margin-top:7px">已掌握 0 / 37</div>
+          </div>
+          <div class="selection-chips" id="selectionChips" aria-label="已选章节快捷导航"></div>
+        </div>
+        <div id="cardContent" aria-live="polite"></div>
+      </section>
+
+      <section id="guidesView" role="tabpanel" hidden>
+        <div class="toolbar">
+          <div>
+            <h1 class="page-title">历史复盘清单</h1>
+            <p class="page-sub">保留分享中全部 9 份复盘时间与重点顺序。</p>
+          </div>
+        </div>
+        <div class="guides-view" id="guidesContent"></div>
+      </section>
+
+      <footer class="footer">
+        内容来自 <a href="https://chat.deepseek.com/share/6stz4eu2760mwl9lbm" target="_blank" rel="noreferrer">DeepSeek 分享对话</a>。
+        原内容由 AI 生成，请以教材、最新大纲和真题答案为准。
+      </footer>
+    </main>
+  </div>
+
+  <dialog class="corrections-dialog" id="correctionsDialog">
+    <div class="dialog-head">
+      <h2>内容校对提醒</h2>
+      <button class="quiet-btn" type="button" id="closeCorrections">关闭</button>
+    </div>
+    <div class="dialog-body" id="correctionsContent"></div>
+  </dialog>
+
+  <script>
+    const DATA = {"subjects":["植物学","植物生理学","遗传学","土壤学"],"subjectCounts":{"植物学":10,"植物生理学":10,"遗传学":7,"土壤学":10},"chapters":[{"id":"botany-1","subject":"植物学","number":1,"title":"植物细胞","unit":"章","minutes":4,"html":"<h3>第4组 · 细胞概述与细胞壁<\/h3>\n<p><strong>1. 植物细胞与动物细胞的三大区别<\/strong><\/p>\n<ul>\n<li>①细胞壁 ②中央大液泡 ③质体<\/li>\n<\/ul>\n<p><strong>2. 细胞壁三层结构<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>层次<\/th><th>主要成分<\/th><th>特点<\/th><\/tr><\/thead><tbody><tr><td>胞间层<\/td><td>果胶质<\/td><td>黏连相邻细胞<\/td><\/tr><tr><td>初生壁<\/td><td>纤维素/半纤维素/果胶<\/td><td>薄而有弹性，可随细胞生长扩展<\/td><\/tr><tr><td>次生壁<\/td><td>纤维素+木质素<\/td><td>厚而坚硬，弹性弱，常形成于细胞停止生长后<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>3. 细胞壁的功能<\/strong><\/p>\n<ul>\n<li>①保持形态，支撑<\/li>\n<\/ul>\n<ul>\n<li>②机械保护，限制原生质体过度吸水<\/li>\n<\/ul>\n<ul>\n<li>③细胞识别与信号传导<\/li>\n<\/ul>\n<ul>\n<li>④天然屏障+胞间连接桥梁，防病原体感染<\/li>\n<\/ul>\n<p><strong>4. 纹孔与胞间连丝<\/strong><\/p>\n<ul>\n<li>纹孔：次生壁未增厚的凹陷区域。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">单纹孔：纹孔腔圆柱形（薄壁细胞、纤维）。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">具缘纹孔：边缘拱起，正面观3个同心圆（裸子植物管胞）。<\/li>\n<\/ul>\n<ul>\n<li>胞间连丝：穿过细胞壁的原生质丝，连接相邻细胞原生质体，功能：物质运输、信息传递、病毒传播通道。<\/li>\n<\/ul>\n<h3>第5组 · 细胞器与后含物<\/h3>\n<p><strong>5. 细胞器膜结构分类<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>细胞器<\/th><\/tr><\/thead><tbody><tr><td>单层膜<\/td><td>内质网、高尔基体、液泡、微体、圆球体<\/td><\/tr><tr><td>双层膜<\/td><td>质体（叶绿体）、线粒体、细胞核<\/td><\/tr><tr><td>无膜<\/td><td>核糖体（蛋白质合成场所）<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>6. 质体三种类型<\/strong><\/p>\n<ul>\n<li>①白色体（无色）②叶绿体（绿色）③有色体（杂色）<\/li>\n<\/ul>\n<ul>\n<li>三者可相互转化：白→绿→红（如番茄果实）。<\/li>\n<\/ul>\n<p><strong>7. 后含物检测<\/strong><\/p>\n<ul>\n<li>淀粉遇碘 → 蓝紫色<\/li>\n<\/ul>\n<ul>\n<li>蛋白质遇碘 → 黄色<\/li>\n<\/ul>\n<ul>\n<li>脂肪遇苏丹Ⅲ → 橙红色<\/li>\n<\/ul>\n<h3>第6组 · 细胞分裂与分化<\/h3>\n<p><strong>8. 三种分裂方式对比<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>分裂方式<\/th><th>结果<\/th><th>遗传意义<\/th><\/tr><\/thead><tbody><tr><td>有丝分裂<\/td><td>2n→2n，2个子细胞<\/td><td>子细胞遗传物质与母细胞完全相同<\/td><\/tr><tr><td>减数分裂<\/td><td>2n→n，4个子细胞<\/td><td>染色体减半+基因重组<\/td><\/tr><tr><td>无丝分裂<\/td><td>简单分裂<\/td><td>速度快、耗能少<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>9. 减数分裂关键事件<\/strong><\/p>\n<ul>\n<li>联会：偶线期<\/li>\n<\/ul>\n<ul>\n<li>交叉互换：粗线期<\/li>\n<\/ul>\n<ul>\n<li>染色体减半：减数第一次分裂后期<\/li>\n<\/ul>\n<p><strong>10. 细胞分化与全能性<\/strong><\/p>\n<ul>\n<li>细胞分化：分生组织细胞转变为形态结构和生理功能不同的细胞群的过程。<\/li>\n<\/ul>\n<ul>\n<li>细胞全能性：植物体的每一个生活细胞都与合子一样，具有发育成完整植株的潜在能力。<\/li>\n<\/ul>","plain":"    第4组 · 细胞概述与细胞壁\n\n  1. 植物细胞与动物细胞的三大区别  \n\n    ①细胞壁 ②中央大液泡 ③质体\n\n  2. 细胞壁三层结构  \n\n  层次   主要成分   特点  \n  ---   ---   ---  \n  胞间层   果胶质   黏连相邻细胞  \n  初生壁   纤维素/半纤维素/果胶   薄而有弹性，可随细胞生长扩展  \n  次生壁   纤维素+木质素   厚而坚硬，弹性弱，常形成于细胞停止生长后  \n\n  3. 细胞壁的功能  \n\n    ①保持形态，支撑\n\n    ②机械保护，限制原生质体过度吸水\n\n    ③细胞识别与信号传导\n\n    ④天然屏障+胞间连接桥梁，防病原体感染\n\n  4. 纹孔与胞间连丝  \n\n    纹孔：次生壁未增厚的凹陷区域。\n\n        单纹孔：纹孔腔圆柱形（薄壁细胞、纤维）。\n\n        具缘纹孔：边缘拱起，正面观3个同心圆（裸子植物管胞）。\n\n    胞间连丝：穿过细胞壁的原生质丝，连接相邻细胞原生质体，功能：物质运输、信息传递、病毒传播通道。\n\n    第5组 · 细胞器与后含物\n\n  5. 细胞器膜结构分类  \n\n  类型   细胞器  \n  ---   ---  \n  单层膜   内质网、高尔基体、液泡、微体、圆球体  \n  双层膜   质体（叶绿体）、线粒体、细胞核  \n  无膜   核糖体（蛋白质合成场所）  \n\n  6. 质体三种类型  \n\n    ①白色体（无色）②叶绿体（绿色）③有色体（杂色）\n\n    三者可相互转化：白→绿→红（如番茄果实）。\n\n  7. 后含物检测  \n\n    淀粉遇碘 → 蓝紫色\n\n    蛋白质遇碘 → 黄色\n\n    脂肪遇苏丹Ⅲ → 橙红色\n\n    第6组 · 细胞分裂与分化\n\n  8. 三种分裂方式对比  \n\n  分裂方式   结果   遗传意义  \n  ---   ---   ---  \n  有丝分裂   2n→2n，2个子细胞   子细胞遗传物质与母细胞完全相同  \n  减数分裂   2n→n，4个子细胞   染色体减半+基因重组  \n  无丝分裂   简单分裂   速度快、耗能少  \n\n  9. 减数分裂关键事件  \n\n    联会：偶线期\n\n    交叉互换：粗线期\n\n    染色体减半：减数第一次分裂后期\n\n  10. 细胞分化与全能性  \n\n    细胞分化：分生组织细胞转变为形态结构和生理功能不同的细胞群的过程。\n\n    细胞全能性：植物体的每一个生活细胞都与合子一样，具有发育成完整植株的潜在能力。","note":"细胞壁不是半透膜，不能把它写成“渗透屏障”。初生壁和次生壁也不能简单等同于整个细胞“活着”或“死亡”。"},{"id":"botany-2","subject":"植物学","number":2,"title":"种子和幼苗","unit":"章","minutes":5,"html":"<h3>第1组 · 种子的结构与类型<\/h3>\n<p><strong>1. 种子的基本结构<\/strong><\/p>\n<ul>\n<li>种子 = <strong>种皮<\/strong> + <strong>胚<\/strong> + <strong>胚乳<\/strong>（可有可无）<\/li>\n<\/ul>\n<ul>\n<li><strong>胚<\/strong> = <strong>胚根<\/strong> + <strong>胚芽<\/strong> + <strong>胚轴<\/strong> + <strong>子叶<\/strong><\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">胚根 → 发育成主根<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">胚芽 → 发育成茎和叶<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">胚轴 → 连接胚根和胚芽<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">子叶 → 双子叶2片，单子叶1片（禾本科称为盾片）<\/li>\n<\/ul>\n<p><strong>2. 种皮<\/strong><\/p>\n<ul>\n<li>由珠被发育而来，保护胚和胚乳。<\/li>\n<\/ul>\n<ul>\n<li>表面可见<strong>种脐<\/strong>（种子从果实脱落留下的痕迹）和<strong>种孔<\/strong>（胚珠珠孔留下的痕迹）。<\/li>\n<\/ul>\n<p><strong>3. 种子按胚乳有无分类<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>特征<\/th><th>代表<\/th><\/tr><\/thead><tbody><tr><td>有胚乳种子<\/td><td>种皮+胚+发达的胚乳<\/td><td>蓖麻、小麦、水稻、玉米<\/td><\/tr><tr><td>无胚乳种子<\/td><td>种皮+胚（胚乳被吸收，养料在子叶）<\/td><td>蚕豆、大豆、花生、慈姑<\/td><\/tr><\/tbody><\/table><\/div>\n<h3>第2组 · 种子休眠与萌发<\/h3>\n<p><strong>4. 种子休眠的三大原因<\/strong><\/p>\n<ul>\n<li>①<strong>种皮限制<\/strong>：种皮坚硬/不透水/不透气，阻碍胚突破。<\/li>\n<\/ul>\n<ul>\n<li>②<strong>胚未成熟<\/strong>：胚尚未完成形态发育（如银杏、人参）。<\/li>\n<\/ul>\n<ul>\n<li>③<strong>抑制物质存在<\/strong>：ABA、香豆素、HCN等抑制萌发。<\/li>\n<\/ul>\n<p><strong>5. 破除休眠的常用方法<\/strong><\/p>\n<ul>\n<li>①机械破损（划破种皮）<\/li>\n<\/ul>\n<ul>\n<li>②层积处理（低温高湿，促进后熟）<\/li>\n<\/ul>\n<ul>\n<li>③GA处理（赤霉素打破休眠最有效）<\/li>\n<\/ul>\n<ul>\n<li>④清水漂洗（洗去抑制物）<\/li>\n<\/ul>\n<ul>\n<li>⑤光照处理（需光种子照光）<\/li>\n<\/ul>\n<p><strong>6. 种子萌发的三个外界条件<\/strong><\/p>\n<ul>\n<li>①<strong>充足水分<\/strong>：软化种皮，激活酶，促进呼吸。<\/li>\n<\/ul>\n<ul>\n<li>②<strong>适宜温度<\/strong>：酶活性所需（三基点：最低、最适、最高）。<\/li>\n<\/ul>\n<ul>\n<li>③<strong>足够氧气<\/strong>：有氧呼吸供能（油料种子需氧更多）。<\/li>\n<\/ul>\n<p><strong>7. 种子萌发四步过程<\/strong><\/p>\n<ul>\n<li>①吸水膨胀，种皮变软。<\/li>\n<\/ul>\n<ul>\n<li>②酶活动，贮藏物质（不溶）→可溶性物质。<\/li>\n<\/ul>\n<ul>\n<li>③胚根先突破种皮，向下生长形成主根。<\/li>\n<\/ul>\n<ul>\n<li>④胚轴伸长，将胚芽（或胚芽连同子叶）推出土面，发展成茎叶系统。<\/li>\n<\/ul>\n<h3>第3组 · 幼苗类型<\/h3>\n<p><strong>8. 子叶出土幼苗 vs 子叶留土幼苗<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>伸长部位<\/th><th>子叶位置<\/th><th>代表<\/th><\/tr><\/thead><tbody><tr><td>子叶出土幼苗<\/td><td><strong>下胚轴<\/strong>伸长<\/td><td>子叶出土<\/td><td>大豆、棉花、蓖麻<\/td><\/tr><tr><td>子叶留土幼苗<\/td><td><strong>上胚轴<\/strong>伸长<\/td><td>子叶留土<\/td><td>蚕豆、豌豆、小麦、玉米<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>9. 播种深度<\/strong><\/p>\n<ul>\n<li>子叶出土幼苗宜<strong>浅播<\/strong>（利于下胚轴顶土）。<\/li>\n<\/ul>\n<ul>\n<li>子叶留土幼苗可<strong>深播<\/strong>（上胚轴顶土能力强）。<\/li>\n<\/ul>","plain":"    第1组 · 种子的结构与类型\n\n  1. 种子的基本结构  \n\n    种子 =   种皮   +   胚   +   胚乳  （可有可无）\n\n      胚   =   胚根   +   胚芽   +   胚轴   +   子叶  \n\n        胚根 → 发育成主根\n\n        胚芽 → 发育成茎和叶\n\n        胚轴 → 连接胚根和胚芽\n\n        子叶 → 双子叶2片，单子叶1片（禾本科称为盾片）\n\n  2. 种皮  \n\n    由珠被发育而来，保护胚和胚乳。\n\n    表面可见  种脐  （种子从果实脱落留下的痕迹）和  种孔  （胚珠珠孔留下的痕迹）。\n\n  3. 种子按胚乳有无分类  \n\n  类型   特征   代表  \n  ---   ---   ---  \n  有胚乳种子   种皮+胚+发达的胚乳   蓖麻、小麦、水稻、玉米  \n  无胚乳种子   种皮+胚（胚乳被吸收，养料在子叶）   蚕豆、大豆、花生、慈姑  \n\n    第2组 · 种子休眠与萌发\n\n  4. 种子休眠的三大原因  \n\n    ①  种皮限制  ：种皮坚硬/不透水/不透气，阻碍胚突破。\n\n    ②  胚未成熟  ：胚尚未完成形态发育（如银杏、人参）。\n\n    ③  抑制物质存在  ：ABA、香豆素、HCN等抑制萌发。\n\n  5. 破除休眠的常用方法  \n\n    ①机械破损（划破种皮）\n\n    ②层积处理（低温高湿，促进后熟）\n\n    ③GA处理（赤霉素打破休眠最有效）\n\n    ④清水漂洗（洗去抑制物）\n\n    ⑤光照处理（需光种子照光）\n\n  6. 种子萌发的三个外界条件  \n\n    ①  充足水分  ：软化种皮，激活酶，促进呼吸。\n\n    ②  适宜温度  ：酶活性所需（三基点：最低、最适、最高）。\n\n    ③  足够氧气  ：有氧呼吸供能（油料种子需氧更多）。\n\n  7. 种子萌发四步过程  \n\n    ①吸水膨胀，种皮变软。\n\n    ②酶活动，贮藏物质（不溶）→可溶性物质。\n\n    ③胚根先突破种皮，向下生长形成主根。\n\n    ④胚轴伸长，将胚芽（或胚芽连同子叶）推出土面，发展成茎叶系统。\n\n    第3组 · 幼苗类型\n\n  8. 子叶出土幼苗 vs 子叶留土幼苗  \n\n  类型   伸长部位   子叶位置   代表  \n  ---   ---   ---   ---  \n  子叶出土幼苗     下胚轴  伸长   子叶出土   大豆、棉花、蓖麻  \n  子叶留土幼苗     上胚轴  伸长   子叶留土   蚕豆、豌豆、小麦、玉米  \n\n  9. 播种深度  \n\n    子叶出土幼苗宜  浅播  （利于下胚轴顶土）。\n\n    子叶留土幼苗可  深播  （上胚轴顶土能力强）。","note":null},{"id":"botany-3","subject":"植物学","number":3,"title":"植物组织","unit":"章","minutes":6,"html":"<h3>第4组 · 组织总论与分生组织<\/h3>\n<p><strong>1. 植物组织的定义<\/strong><\/p>\n<ul>\n<li>形态结构相似、功能相同的一种或几种类型的细胞组成的结构和作用单位。<\/li>\n<\/ul>\n<p><strong>2. 分生组织按位置分类<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>位置<\/th><th>生长结果<\/th><\/tr><\/thead><tbody><tr><td>顶端分生组织<\/td><td>根尖、茎尖<\/td><td>使根茎伸长<\/td><\/tr><tr><td>侧生分生组织<\/td><td>根茎内部（形成层/木栓形成层）<\/td><td>使根茎增粗（仅裸子/木本双子叶）<\/td><\/tr><tr><td>居间分生组织<\/td><td>节间基部<\/td><td>使节间伸长（水稻拔节、韭菜再生）<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>3. 分生组织按来源分类<\/strong><\/p>\n<ul>\n<li>①<strong>原分生组织<\/strong>：直接由胚细胞保留，位于根/茎尖端最前端，持久强烈分裂。<\/li>\n<\/ul>\n<ul>\n<li>②<strong>初生分生组织<\/strong>：由原分生组织衍生，边分裂边分化（原表皮、基本分生组织、原形成层）。<\/li>\n<\/ul>\n<ul>\n<li>③<strong>次生分生组织<\/strong>：由成熟组织脱分化恢复分裂能力（如木栓形成层、束间形成层）。<\/li>\n<\/ul>\n<h3>第5组 · 成熟组织（五大类）<\/h3>\n<p><strong>4. 成熟组织五大类<\/strong><\/p>\n<ul>\n<li>①保护组织 ②营养组织（薄壁组织）③机械组织 ④输导组织 ⑤分泌结构<\/li>\n<\/ul>\n<p><strong>5. 保护组织<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>特点<\/th><th>组成<\/th><\/tr><\/thead><tbody><tr><td>表皮<\/td><td>初生保护，活细胞，有气孔<\/td><td>表皮细胞、保卫细胞、表皮毛<\/td><\/tr><tr><td>周皮<\/td><td>次生保护<\/td><td>木栓层（死）+ 木栓形成层（活）+ 栓内层（活）<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>6. 机械组织<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>细胞<\/th><th>加厚方式<\/th><th>壁性质<\/th><th>代表<\/th><\/tr><\/thead><tbody><tr><td>厚角组织<\/td><td>活细胞<\/td><td>角隅加厚（不均匀）<\/td><td>初生壁，有弹性<\/td><td>芹菜丝<\/td><\/tr><tr><td>厚壁组织<\/td><td>死细胞<\/td><td>均匀加厚<\/td><td>次生壁，坚硬<\/td><td>纤维（麻）、石细胞（梨核）<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>7. 输导组织<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>运输物质<\/th><th>细胞死活<\/th><th>端壁特征<\/th><\/tr><\/thead><tbody><tr><td>导管（木质部）<\/td><td>水+无机盐<\/td><td>死细胞<\/td><td>穿孔<\/td><\/tr><tr><td>筛管（韧皮部）<\/td><td>有机养料<\/td><td>活细胞（无核）<\/td><td>筛板（筛孔）<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>8. 分泌结构<\/strong><\/p>\n<ul>\n<li>外分泌结构：腺毛、蜜腺、盐腺、排水器。<\/li>\n<\/ul>\n<ul>\n<li>内分泌结构：分泌细胞、分泌腔、分泌道、乳汁管。<\/li>\n<\/ul>\n<h3>第6组 · 维管束与组织系统<\/h3>\n<p><strong>9. 有限维管束 vs 无限维管束<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>形成层<\/th><th>代表<\/th><\/tr><\/thead><tbody><tr><td>有限维管束<\/td><td>无<\/td><td>单子叶植物<\/td><\/tr><tr><td>无限维管束<\/td><td>有<\/td><td>双子叶植物、裸子植物<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>10. 三大组织系统<\/strong><\/p>\n<ul>\n<li>①皮组织系统（表皮+周皮）<\/li>\n<\/ul>\n<ul>\n<li>②维管组织系统（木质部+韧皮部）<\/li>\n<\/ul>\n<ul>\n<li>③基本组织系统（薄壁/厚角/厚壁组织）<\/li>\n<\/ul>","plain":"    第4组 · 组织总论与分生组织\n\n  1. 植物组织的定义  \n\n    形态结构相似、功能相同的一种或几种类型的细胞组成的结构和作用单位。\n\n  2. 分生组织按位置分类  \n\n  类型   位置   生长结果  \n  ---   ---   ---  \n  顶端分生组织   根尖、茎尖   使根茎伸长  \n  侧生分生组织   根茎内部（形成层/木栓形成层）   使根茎增粗（仅裸子/木本双子叶）  \n  居间分生组织   节间基部   使节间伸长（水稻拔节、韭菜再生）  \n\n  3. 分生组织按来源分类  \n\n    ①  原分生组织  ：直接由胚细胞保留，位于根/茎尖端最前端，持久强烈分裂。\n\n    ②  初生分生组织  ：由原分生组织衍生，边分裂边分化（原表皮、基本分生组织、原形成层）。\n\n    ③  次生分生组织  ：由成熟组织脱分化恢复分裂能力（如木栓形成层、束间形成层）。\n\n    第5组 · 成熟组织（五大类）\n\n  4. 成熟组织五大类  \n\n    ①保护组织 ②营养组织（薄壁组织）③机械组织 ④输导组织 ⑤分泌结构\n\n  5. 保护组织  \n\n  类型   特点   组成  \n  ---   ---   ---  \n  表皮   初生保护，活细胞，有气孔   表皮细胞、保卫细胞、表皮毛  \n  周皮   次生保护   木栓层（死）+ 木栓形成层（活）+ 栓内层（活）  \n\n  6. 机械组织  \n\n  类型   细胞   加厚方式   壁性质   代表  \n  ---   ---   ---   ---   ---  \n  厚角组织   活细胞   角隅加厚（不均匀）   初生壁，有弹性   芹菜丝  \n  厚壁组织   死细胞   均匀加厚   次生壁，坚硬   纤维（麻）、石细胞（梨核）  \n\n  7. 输导组织  \n\n  类型   运输物质   细胞死活   端壁特征  \n  ---   ---   ---   ---  \n  导管（木质部）   水+无机盐   死细胞   穿孔  \n  筛管（韧皮部）   有机养料   活细胞（无核）   筛板（筛孔）  \n\n  8. 分泌结构  \n\n    外分泌结构：腺毛、蜜腺、盐腺、排水器。\n\n    内分泌结构：分泌细胞、分泌腔、分泌道、乳汁管。\n\n    第6组 · 维管束与组织系统\n\n  9. 有限维管束 vs 无限维管束  \n\n  类型   形成层   代表  \n  ---   ---   ---  \n  有限维管束   无   单子叶植物  \n  无限维管束   有   双子叶植物、裸子植物  \n\n  10. 三大组织系统  \n\n    ①皮组织系统（表皮+周皮）\n\n    ②维管组织系统（木质部+韧皮部）\n\n    ③基本组织系统（薄壁/厚角/厚壁组织）","note":"周皮不是全部由死细胞组成：木栓层通常为死细胞，木栓形成层和栓内层是活细胞。"},{"id":"botany-4","subject":"植物学","number":4,"title":"根","unit":"章","minutes":5,"html":"<h3>第1组 · 根系与根尖<\/h3>\n<p><strong>1. 根系两类<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th><\/th><th>直根系<\/th><th>须根系<\/th><\/tr><\/thead><tbody><tr><td>主根<\/td><td>主根粗壮发达，主侧根区别明显<\/td><td>主根不发达，很早停止生长<\/td><\/tr><tr><td>组成<\/td><td>主根 + 各级侧根<\/td><td>茎基部产生的不定根 + 分枝<\/td><\/tr><tr><td>代表<\/td><td>多数双子叶植物（棉花、大豆、油菜）<\/td><td>多数单子叶植物（小麦、水稻、玉米）<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>2. 根尖四分区（由顶端向上）<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>分区<\/th><th>位置<\/th><th>功能<\/th><\/tr><\/thead><tbody><tr><td>根冠<\/td><td>最顶端，帽状结构<\/td><td>保护分生区；感受重力（向地性），含淀粉体作平衡石<\/td><\/tr><tr><td>分生区<\/td><td>根冠内侧<\/td><td>细胞分裂产生新细胞，属顶端分生组织<\/td><\/tr><tr><td>伸长区<\/td><td>分生区上方<\/td><td>细胞纵向伸长，是根尖深入土层的主要推动力<\/td><\/tr><tr><td>成熟区（根毛区）<\/td><td>伸长区上方<\/td><td>细胞分化成熟，表皮密生根毛，吸收水分和无机盐的主要部位<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>3. 根冠的两种功能<\/strong><\/p>\n<ul>\n<li>①保护分生区：外层细胞与土壤摩擦不断脱落，由分生区细胞补充。<\/li>\n<\/ul>\n<ul>\n<li>②感受重力：根冠细胞含淀粉体（平衡石），分布与向地生长有关。<\/li>\n<\/ul>\n<h3>第2组 · 根的初生结构<\/h3>\n<p><strong>4. 双子叶植物根的初生结构（横切面由外到内）<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>层次<\/th><th>结构<\/th><th>功能<\/th><\/tr><\/thead><tbody><tr><td>表皮<\/td><td>一层细胞，壁薄，部分形成根毛<\/td><td>吸收水和无机盐，保护<\/td><\/tr><tr><td>皮层<\/td><td>多层薄壁细胞，占根大部分；最内一层为内皮层<\/td><td>贮藏；内皮层具凯氏带<\/td><\/tr><tr><td>维管柱<\/td><td>中柱鞘 + 初生木质部 + 初生韧皮部<\/td><td>输导、支持<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>5. 凯氏带<\/strong><\/p>\n<ul>\n<li><strong>位置<\/strong>：内皮层细胞的径向壁和横向壁上。<\/li>\n<\/ul>\n<ul>\n<li><strong>结构<\/strong>：木栓化和木质化的带状增厚，成一整圈。<\/li>\n<\/ul>\n<ul>\n<li><strong>功能<\/strong>：阻断皮层与中柱间的质外体运输途径，进入中柱的溶质只能通过内皮层细胞原生质体，使根对物质的吸收具有选择性。<\/li>\n<\/ul>\n<p><strong>6. 根初生木质部的发育方式<\/strong><\/p>\n<ul>\n<li><strong>发育方式<\/strong>：外始式（由外向内逐渐成熟）。<\/li>\n<\/ul>\n<ul>\n<li><strong>原生木质部<\/strong>：靠外侧，口径小，最早成熟（环纹、螺纹导管）。<\/li>\n<\/ul>\n<ul>\n<li><strong>后生木质部<\/strong>：靠内侧，口径大，较晚成熟（梯纹、网纹、孔纹导管）。<\/li>\n<\/ul>\n<ul>\n<li><strong>意义<\/strong>：缩短水分横向输导的距离，提高输导效率。<\/li>\n<\/ul>\n<h3>第3组 · 侧根与次生生长<\/h3>\n<p><strong>7. 侧根的起源<\/strong><\/p>\n<ul>\n<li>侧根起源于母根的<strong>中柱鞘<\/strong>（<strong>内起源<\/strong>）。<\/li>\n<\/ul>\n<ul>\n<li>过程：中柱鞘细胞脱分化→平周分裂→形成侧根原基→突破皮层和表皮伸出。<\/li>\n<\/ul>\n<p><strong>8. 双子叶植物根的次生生长<\/strong><\/p>\n<ul>\n<li><strong>维管形成层<\/strong>：由初生韧皮部内侧和初生木质部之间的薄壁细胞恢复分裂形成，与中柱鞘细胞相连成环。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">向内产生<strong>次生木质部<\/strong>（占绝大部分）。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">向外产生<strong>次生韧皮部<\/strong>。<\/li>\n<\/ul>\n<ul>\n<li><strong>木栓形成层<\/strong>：由中柱鞘细胞恢复分裂形成。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">向外产生<strong>木栓层<\/strong>（死细胞，保护）。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">向内产生<strong>栓内层<\/strong>（活细胞）。<\/li>\n<\/ul>\n<ul>\n<li>三者共同构成<strong>周皮<\/strong>，代替表皮起保护作用。<\/li>\n<\/ul>\n<ul>\n<li><strong>单子叶植物根<\/strong>：<strong>无<\/strong>次生生长（无形成层）。<\/li>\n<\/ul>\n<p><strong>9. 根瘤与菌根<\/strong><\/p>\n<ul>\n<li><strong>根瘤<\/strong>：根瘤细菌侵入植物根部细胞形成的瘤状共生结构，常见于豆科植物。根瘤菌固氮，为植物提供氮素。<\/li>\n<\/ul>\n<ul>\n<li><strong>菌根<\/strong>：高等植物根与某些真菌的共生体。真菌增加根对水和无机盐的吸收，植物提供有机物。分内生菌根、外生菌根、内外生菌根。<\/li>\n<\/ul>","plain":"    第1组 · 根系与根尖\n\n  1. 根系两类  \n\n     直根系   须根系  \n  ---   ---   ---  \n  主根   主根粗壮发达，主侧根区别明显   主根不发达，很早停止生长  \n  组成   主根 + 各级侧根   茎基部产生的不定根 + 分枝  \n  代表   多数双子叶植物（棉花、大豆、油菜）   多数单子叶植物（小麦、水稻、玉米）  \n\n  2. 根尖四分区（由顶端向上）  \n\n  分区   位置   功能  \n  ---   ---   ---  \n  根冠   最顶端，帽状结构   保护分生区；感受重力（向地性），含淀粉体作平衡石  \n  分生区   根冠内侧   细胞分裂产生新细胞，属顶端分生组织  \n  伸长区   分生区上方   细胞纵向伸长，是根尖深入土层的主要推动力  \n  成熟区（根毛区）   伸长区上方   细胞分化成熟，表皮密生根毛，吸收水分和无机盐的主要部位  \n\n  3. 根冠的两种功能  \n\n    ①保护分生区：外层细胞与土壤摩擦不断脱落，由分生区细胞补充。\n\n    ②感受重力：根冠细胞含淀粉体（平衡石），分布与向地生长有关。\n\n    第2组 · 根的初生结构\n\n  4. 双子叶植物根的初生结构（横切面由外到内）  \n\n  层次   结构   功能  \n  ---   ---   ---  \n  表皮   一层细胞，壁薄，部分形成根毛   吸收水和无机盐，保护  \n  皮层   多层薄壁细胞，占根大部分；最内一层为内皮层   贮藏；内皮层具凯氏带  \n  维管柱   中柱鞘 + 初生木质部 + 初生韧皮部   输导、支持  \n\n  5. 凯氏带  \n\n      位置  ：内皮层细胞的径向壁和横向壁上。\n\n      结构  ：木栓化和木质化的带状增厚，成一整圈。\n\n      功能  ：阻断皮层与中柱间的质外体运输途径，进入中柱的溶质只能通过内皮层细胞原生质体，使根对物质的吸收具有选择性。\n\n  6. 根初生木质部的发育方式  \n\n      发育方式  ：外始式（由外向内逐渐成熟）。\n\n      原生木质部  ：靠外侧，口径小，最早成熟（环纹、螺纹导管）。\n\n      后生木质部  ：靠内侧，口径大，较晚成熟（梯纹、网纹、孔纹导管）。\n\n      意义  ：缩短水分横向输导的距离，提高输导效率。\n\n    第3组 · 侧根与次生生长\n\n  7. 侧根的起源  \n\n    侧根起源于母根的  中柱鞘  （  内起源  ）。\n\n    过程：中柱鞘细胞脱分化→平周分裂→形成侧根原基→突破皮层和表皮伸出。\n\n  8. 双子叶植物根的次生生长  \n\n      维管形成层  ：由初生韧皮部内侧和初生木质部之间的薄壁细胞恢复分裂形成，与中柱鞘细胞相连成环。\n\n        向内产生  次生木质部  （占绝大部分）。\n\n        向外产生  次生韧皮部  。\n\n      木栓形成层  ：由中柱鞘细胞恢复分裂形成。\n\n        向外产生  木栓层  （死细胞，保护）。\n\n        向内产生  栓内层  （活细胞）。\n\n    三者共同构成  周皮  ，代替表皮起保护作用。\n\n      单子叶植物根  ：  无  次生生长（无形成层）。\n\n  9. 根瘤与菌根  \n\n      根瘤  ：根瘤细菌侵入植物根部细胞形成的瘤状共生结构，常见于豆科植物。根瘤菌固氮，为植物提供氮素。\n\n      菌根  ：高等植物根与某些真菌的共生体。真菌增加根对水和无机盐的吸收，植物提供有机物。分内生菌根、外生菌根、内外生菌根。","note":null},{"id":"botany-5","subject":"植物学","number":5,"title":"茎","unit":"章","minutes":5,"html":"<h3>第4组 · 芽与分枝<\/h3>\n<p><strong>1. 芽的分类<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>分类依据<\/th><th>类型<\/th><th>定义<\/th><\/tr><\/thead><tbody><tr><td>位置<\/td><td>定芽<\/td><td>生长在枝上一定位置（顶芽、腋芽）<\/td><\/tr><tr><td><\/td><td>不定芽<\/td><td>生长在茎节间、根、叶或创伤处，位置不固定<\/td><\/tr><tr><td>性质<\/td><td>叶芽<\/td><td>发育成营养枝<\/td><\/tr><tr><td><\/td><td>花芽<\/td><td>发育成花或花序<\/td><\/tr><tr><td><\/td><td>混合芽<\/td><td>发育成枝+花（如苹果、梨）<\/td><\/tr><tr><td>生理状态<\/td><td>活动芽<\/td><td>当年生长季节萌发<\/td><\/tr><tr><td><\/td><td>休眠芽<\/td><td>暂时不萌发，保持休眠状态<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>2. 分枝方式<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>特征<\/th><th>代表<\/th><\/tr><\/thead><tbody><tr><td>单轴分枝<\/td><td>顶芽持续生长，主干明显，侧芽形成侧枝<\/td><td>杨树、松树<\/td><\/tr><tr><td>合轴分枝<\/td><td>顶芽死亡或为花芽，侧芽接替生长，主干由许多腋芽发育的侧枝联合组成<\/td><td>桃、苹果、柳树<\/td><\/tr><tr><td>假二叉分枝<\/td><td>顶芽停止，下方两侧腋芽同时发育成二叉状<\/td><td>丁香、石竹<\/td><\/tr><tr><td>分蘖<\/td><td>禾本科特有，从茎基部节上产生分枝<\/td><td>水稻、小麦<\/td><\/tr><\/tbody><\/table><\/div>\n<h3>第5组 · 茎的初生结构<\/h3>\n<p><strong>3. 双子叶植物茎的初生结构（横切面由外到内）<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>层次<\/th><th>结构<\/th><th>特点<\/th><\/tr><\/thead><tbody><tr><td>表皮<\/td><td>一层细胞<\/td><td>有气孔、角质层，保护<\/td><\/tr><tr><td>皮层<\/td><td>多层细胞<\/td><td>外侧为厚角组织（支持），内侧为薄壁组织（贮藏）<\/td><\/tr><tr><td>维管柱<\/td><td>维管束环状排列 + 髓 + 髓射线<\/td><td>维管束由初生木质部、初生韧皮部、束中形成层组成<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>4. 茎木质部的发育方式<\/strong><\/p>\n<ul>\n<li><strong>发育方式<\/strong>：内始式（由内向外发育）。<\/li>\n<\/ul>\n<ul>\n<li><strong>原生木质部<\/strong>：靠内侧，最早成熟。<\/li>\n<\/ul>\n<ul>\n<li><strong>后生木质部<\/strong>：靠外侧，较晚成熟。<\/li>\n<\/ul>\n<ul>\n<li><strong>与根对比<\/strong>：根为外始式，茎为内始式。<\/li>\n<\/ul>\n<p><strong>5. 根与茎初生结构核心对比<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>对比项<\/th><th>根<\/th><th>茎<\/th><\/tr><\/thead><tbody><tr><td>表皮<\/td><td>有根毛，无气孔<\/td><td>有气孔、角质层<\/td><\/tr><tr><td>皮层<\/td><td>内皮层有凯氏带<\/td><td>一般无凯氏带，有厚角组织<\/td><\/tr><tr><td>维管束排列<\/td><td>木质部与韧皮部相间排列（辐射状）<\/td><td>木质部与韧皮部内外相对（环状排列）<\/td><\/tr><tr><td>木质部发育<\/td><td>外始式<\/td><td>内始式<\/td><\/tr><tr><td>髓<\/td><td>一般无髓<\/td><td>有髓<\/td><\/tr><tr><td>侧生分生组织<\/td><td>有（形成层→次生生长）<\/td><td>有（双子叶/裸子有，单子叶无）<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>一句话总结<\/strong>：根有凯氏带，木质部外始式，无髓；茎有厚角组织，木质部内始式，有髓。<\/p>\n<h3>第6组 · 年轮与单子叶茎<\/h3>\n<p><strong>6. 年轮与木材<\/strong><\/p>\n<ul>\n<li><strong>年轮<\/strong> = 早材（春材）+ 晚材（秋材），由形成层季节性活动形成。<\/li>\n<\/ul>\n<ul>\n<li><strong>早材<\/strong>：形成于春季/雨季，导管口径大、壁薄、颜色浅、质地疏松。<\/li>\n<\/ul>\n<ul>\n<li><strong>晚材<\/strong>：形成于夏末秋初/旱季，导管口径小、壁厚、颜色深、质地坚实。<\/li>\n<\/ul>\n<ul>\n<li><strong>边材<\/strong>：边缘部分，近几年形成的次生木质部，颜色浅，有活的木薄壁细胞，能输导。<\/li>\n<\/ul>\n<ul>\n<li><strong>心材<\/strong>：中央部分，较老的次生木质部，颜色深，导管被侵填体堵塞，失去输导作用。<\/li>\n<\/ul>\n<p><strong>7. 单子叶植物茎的特点<\/strong><\/p>\n<ul>\n<li>维管束<strong>散生<\/strong>在基本组织中（不是环状排列）。<\/li>\n<\/ul>\n<ul>\n<li><strong>无形成层<\/strong> → <strong>无次生生长<\/strong>（茎不逐年增粗）。<\/li>\n<\/ul>\n<ul>\n<li>代表：水稻、小麦、玉米、竹。<\/li>\n<\/ul>","plain":"    第4组 · 芽与分枝\n\n  1. 芽的分类  \n\n  分类依据   类型   定义  \n  ---   ---   ---  \n  位置   定芽   生长在枝上一定位置（顶芽、腋芽）  \n     不定芽   生长在茎节间、根、叶或创伤处，位置不固定  \n  性质   叶芽   发育成营养枝  \n     花芽   发育成花或花序  \n     混合芽   发育成枝+花（如苹果、梨）  \n  生理状态   活动芽   当年生长季节萌发  \n     休眠芽   暂时不萌发，保持休眠状态  \n\n  2. 分枝方式  \n\n  类型   特征   代表  \n  ---   ---   ---  \n  单轴分枝   顶芽持续生长，主干明显，侧芽形成侧枝   杨树、松树  \n  合轴分枝   顶芽死亡或为花芽，侧芽接替生长，主干由许多腋芽发育的侧枝联合组成   桃、苹果、柳树  \n  假二叉分枝   顶芽停止，下方两侧腋芽同时发育成二叉状   丁香、石竹  \n  分蘖   禾本科特有，从茎基部节上产生分枝   水稻、小麦  \n\n    第5组 · 茎的初生结构\n\n  3. 双子叶植物茎的初生结构（横切面由外到内）  \n\n  层次   结构   特点  \n  ---   ---   ---  \n  表皮   一层细胞   有气孔、角质层，保护  \n  皮层   多层细胞   外侧为厚角组织（支持），内侧为薄壁组织（贮藏）  \n  维管柱   维管束环状排列 + 髓 + 髓射线   维管束由初生木质部、初生韧皮部、束中形成层组成  \n\n  4. 茎木质部的发育方式  \n\n      发育方式  ：内始式（由内向外发育）。\n\n      原生木质部  ：靠内侧，最早成熟。\n\n      后生木质部  ：靠外侧，较晚成熟。\n\n      与根对比  ：根为外始式，茎为内始式。\n\n  5. 根与茎初生结构核心对比  \n\n  对比项   根   茎  \n  ---   ---   ---  \n  表皮   有根毛，无气孔   有气孔、角质层  \n  皮层   内皮层有凯氏带   一般无凯氏带，有厚角组织  \n  维管束排列   木质部与韧皮部相间排列（辐射状）   木质部与韧皮部内外相对（环状排列）  \n  木质部发育   外始式   内始式  \n  髓   一般无髓   有髓  \n  侧生分生组织   有（形成层→次生生长）   有（双子叶/裸子有，单子叶无）  \n\n  一句话总结  ：根有凯氏带，木质部外始式，无髓；茎有厚角组织，木质部内始式，有髓。\n\n    第6组 · 年轮与单子叶茎\n\n  6. 年轮与木材  \n\n      年轮   = 早材（春材）+ 晚材（秋材），由形成层季节性活动形成。\n\n      早材  ：形成于春季/雨季，导管口径大、壁薄、颜色浅、质地疏松。\n\n      晚材  ：形成于夏末秋初/旱季，导管口径小、壁厚、颜色深、质地坚实。\n\n      边材  ：边缘部分，近几年形成的次生木质部，颜色浅，有活的木薄壁细胞，能输导。\n\n      心材  ：中央部分，较老的次生木质部，颜色深，导管被侵填体堵塞，失去输导作用。\n\n  7. 单子叶植物茎的特点  \n\n    维管束  散生  在基本组织中（不是环状排列）。\n\n      无形成层   →   无次生生长  （茎不逐年增粗）。\n\n    代表：水稻、小麦、玉米、竹。","note":null},{"id":"botany-6","subject":"植物学","number":6,"title":"叶","unit":"章","minutes":6,"html":"<h3>第1组 · 叶的组成与类型<\/h3>\n<p><strong>1. 完全叶的组成<\/strong><\/p>\n<ul>\n<li>完全叶由<strong>叶片<\/strong>、<strong>叶柄<\/strong>、<strong>托叶<\/strong>三部分组成。<\/li>\n<\/ul>\n<ul>\n<li><strong>叶片<\/strong>：扁平宽大，绿色，光合作用主要场所。<\/li>\n<\/ul>\n<ul>\n<li><strong>叶柄<\/strong>：连接叶片和茎，支持叶片，物质运输通道。<\/li>\n<\/ul>\n<ul>\n<li><strong>托叶<\/strong>：叶柄基部附属物，保护幼叶，常早落。<\/li>\n<\/ul>\n<p><strong>2. 单叶 vs 复叶（判断关键）<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th><\/th><th>单叶<\/th><th>复叶<\/th><\/tr><\/thead><tbody><tr><td>定义<\/td><td>一个叶柄上只有一个叶片<\/td><td>总叶柄上多个小叶<\/td><\/tr><tr><td>叶柄顶端<\/td><td>有顶芽<\/td><td>无顶芽<\/td><\/tr><tr><td>小叶腋处<\/td><td>叶腋有腋芽<\/td><td>小叶腋无芽<\/td><\/tr><tr><td>脱落方式<\/td><td>叶片单独脱落<\/td><td>小叶先落，叶轴后落<\/td><\/tr><tr><td>代表<\/td><td>棉花、杨树、桃<\/td><td>大豆、槐树、月季<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>3. 叶脉类型<\/strong><\/p>\n<ul>\n<li>网状脉：多数双子叶植物。<\/li>\n<\/ul>\n<ul>\n<li>平行脉：多数单子叶植物。<\/li>\n<\/ul>\n<ul>\n<li>叉状脉：蕨类植物常见。<\/li>\n<\/ul>\n<h3>第2组 · 双子叶植物叶的结构<\/h3>\n<p><strong>4. 双子叶植物叶片横切结构（由外到内）<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>层次<\/th><th>结构<\/th><th>特点<\/th><\/tr><\/thead><tbody><tr><td>表皮<\/td><td>上表皮 + 下表皮<\/td><td>一层活细胞，外壁角质层，有气孔（下表皮多）<\/td><\/tr><tr><td>叶肉<\/td><td>栅栏组织 + 海绵组织<\/td><td>光合作用主要场所<\/td><\/tr><tr><td>叶脉<\/td><td>维管束<\/td><td>木质部在上（腹面），韧皮部在下（背面）<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>5. 叶肉的两层组织（异面叶）<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>组织<\/th><th>位置<\/th><th>细胞形状<\/th><th>叶绿体<\/th><th>功能<\/th><\/tr><\/thead><tbody><tr><td>栅栏组织<\/td><td>近上表皮<\/td><td>长柱形，排列紧密<\/td><td>多<\/td><td>光合作用主力<\/td><\/tr><tr><td>海绵组织<\/td><td>近下表皮<\/td><td>不规则，排列疏松<\/td><td>较少<\/td><td>气体交换<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>一句话总结<\/strong>：上栅下海，上木下韧。<\/p>\n<p><strong>6. 异面叶 vs 等面叶<\/strong><\/p>\n<ul>\n<li>异面叶：有栅栏组织和海绵组织的分化（如棉花、桃）。<\/li>\n<\/ul>\n<ul>\n<li>等面叶：无栅栏组织和海绵组织的分化（如禾本科植物）。<\/li>\n<\/ul>\n<h3>第3组 · 禾本科植物叶与C3/C4<\/h3>\n<p><strong>7. 禾本科叶的结构特点<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>结构<\/th><th>特点<\/th><\/tr><\/thead><tbody><tr><td>表皮<\/td><td>有<strong>泡状细胞（运动细胞）<\/strong>——叶片失水时收缩，使叶内卷减少蒸腾<\/td><\/tr><tr><td>叶肉<\/td><td>无栅栏/海绵分化 → <strong>等面叶<\/strong><\/td><\/tr><tr><td>叶脉<\/td><td>维管束外围有<strong>维管束鞘<\/strong><\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>8. C3 vs C4植物叶结构<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th><\/th><th>C3植物<\/th><th>C4植物<\/th><\/tr><\/thead><tbody><tr><td>维管束鞘细胞<\/td><td>无叶绿体或很少<\/td><td>含<strong>大叶绿体<\/strong><\/td><\/tr><tr><td>“花环形”结构<\/td><td><strong>无<\/strong><\/td><td><strong>有<\/strong>（维管束鞘 + 外围紧密排列的叶肉细胞）<\/td><\/tr><tr><td>光合效率<\/td><td>较低<\/td><td><strong>较高<\/strong>（高光效）<\/td><\/tr><tr><td>代表<\/td><td>水稻、小麦<\/td><td>玉米、甘蔗、高粱<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>考点话术<\/strong>：C4植物维管束鞘细胞含大叶绿体，与外围叶肉细胞共同构成“花环形”结构，能再次固定CO₂，因此光合效率高。<\/p>\n<h3>第4组 · 叶的生态类型<\/h3>\n<p><strong>9. 旱生叶 vs 水生叶<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th><\/th><th>旱生叶<\/th><th>水生叶<\/th><\/tr><\/thead><tbody><tr><td>角质层<\/td><td>厚<\/td><td>薄<\/td><\/tr><tr><td>气孔<\/td><td>下陷（或分布在气孔窝内）<\/td><td>无（沉水）<\/td><\/tr><tr><td>栅栏组织<\/td><td>发达（层数多）<\/td><td>不发达<\/td><\/tr><tr><td>通气组织<\/td><td>不发达<\/td><td>发达<\/td><\/tr><tr><td>代表<\/td><td>夹竹桃、松针<\/td><td>眼子菜、金鱼藻<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>10. 异形叶性<\/strong><\/p>\n<ul>\n<li>定义：同一植株上具有不同形状叶子的现象。<\/li>\n<\/ul>\n<ul>\n<li>原因：不同生态条件（如水毛茛气生叶扁平，沉水叶丝状）；植株发育年龄不同（如桉树幼叶与老叶形态差异）。<\/li>\n<\/ul>\n<h3>第5组 · 叶的衰老与脱落<\/h3>\n<p><strong>11. 叶的衰老<\/strong><\/p>\n<ul>\n<li>叶片衰老过程由基因表达调控，是主动的细胞程序性死亡过程。<\/li>\n<\/ul>\n<ul>\n<li>衰老时：光合效率降低，叶绿素被破坏，叶黄素和胡萝卜素较稳定，叶片变黄或红。<\/li>\n<\/ul>\n<ul>\n<li>可再利用物质运回茎、幼嫩组织或储藏器官。<\/li>\n<\/ul>\n<p><strong>12. 叶的脱落与离层<\/strong><\/p>\n<ul>\n<li><strong>离层<\/strong>：叶柄基部形成的数层薄壁细胞，胞间层黏液化或初生壁解体，使叶脱落。<\/li>\n<\/ul>\n<ul>\n<li><strong>保护层<\/strong>：离层下方形成的木栓细胞层，保护断面，防止水分散失和病菌入侵。<\/li>\n<\/ul>\n<ul>\n<li>环境因素：低温、短日照是影响脱落的主要环境因素。<\/li>\n<\/ul>","plain":"    第1组 · 叶的组成与类型\n\n  1. 完全叶的组成  \n\n    完全叶由  叶片  、  叶柄  、  托叶  三部分组成。\n\n      叶片  ：扁平宽大，绿色，光合作用主要场所。\n\n      叶柄  ：连接叶片和茎，支持叶片，物质运输通道。\n\n      托叶  ：叶柄基部附属物，保护幼叶，常早落。\n\n  2. 单叶 vs 复叶（判断关键）  \n\n     单叶   复叶  \n  ---   ---   ---  \n  定义   一个叶柄上只有一个叶片   总叶柄上多个小叶  \n  叶柄顶端   有顶芽   无顶芽  \n  小叶腋处   叶腋有腋芽   小叶腋无芽  \n  脱落方式   叶片单独脱落   小叶先落，叶轴后落  \n  代表   棉花、杨树、桃   大豆、槐树、月季  \n\n  3. 叶脉类型  \n\n    网状脉：多数双子叶植物。\n\n    平行脉：多数单子叶植物。\n\n    叉状脉：蕨类植物常见。\n\n    第2组 · 双子叶植物叶的结构\n\n  4. 双子叶植物叶片横切结构（由外到内）  \n\n  层次   结构   特点  \n  ---   ---   ---  \n  表皮   上表皮 + 下表皮   一层活细胞，外壁角质层，有气孔（下表皮多）  \n  叶肉   栅栏组织 + 海绵组织   光合作用主要场所  \n  叶脉   维管束   木质部在上（腹面），韧皮部在下（背面）  \n\n  5. 叶肉的两层组织（异面叶）  \n\n  组织   位置   细胞形状   叶绿体   功能  \n  ---   ---   ---   ---   ---  \n  栅栏组织   近上表皮   长柱形，排列紧密   多   光合作用主力  \n  海绵组织   近下表皮   不规则，排列疏松   较少   气体交换  \n\n  一句话总结  ：上栅下海，上木下韧。\n\n  6. 异面叶 vs 等面叶  \n\n    异面叶：有栅栏组织和海绵组织的分化（如棉花、桃）。\n\n    等面叶：无栅栏组织和海绵组织的分化（如禾本科植物）。\n\n    第3组 · 禾本科植物叶与C3/C4\n\n  7. 禾本科叶的结构特点  \n\n  结构   特点  \n  ---   ---  \n  表皮   有  泡状细胞（运动细胞）  ——叶片失水时收缩，使叶内卷减少蒸腾  \n  叶肉   无栅栏/海绵分化 →   等面叶    \n  叶脉   维管束外围有  维管束鞘    \n\n  8. C3 vs C4植物叶结构  \n\n     C3植物   C4植物  \n  ---   ---   ---  \n  维管束鞘细胞   无叶绿体或很少   含  大叶绿体    \n  “花环形”结构     无       有  （维管束鞘 + 外围紧密排列的叶肉细胞）  \n  光合效率   较低     较高  （高光效）  \n  代表   水稻、小麦   玉米、甘蔗、高粱  \n\n  考点话术  ：C4植物维管束鞘细胞含大叶绿体，与外围叶肉细胞共同构成“花环形”结构，能再次固定CO₂，因此光合效率高。\n\n    第4组 · 叶的生态类型\n\n  9. 旱生叶 vs 水生叶  \n\n     旱生叶   水生叶  \n  ---   ---   ---  \n  角质层   厚   薄  \n  气孔   下陷（或分布在气孔窝内）   无（沉水）  \n  栅栏组织   发达（层数多）   不发达  \n  通气组织   不发达   发达  \n  代表   夹竹桃、松针   眼子菜、金鱼藻  \n\n  10. 异形叶性  \n\n    定义：同一植株上具有不同形状叶子的现象。\n\n    原因：不同生态条件（如水毛茛气生叶扁平，沉水叶丝状）；植株发育年龄不同（如桉树幼叶与老叶形态差异）。\n\n    第5组 · 叶的衰老与脱落\n\n  11. 叶的衰老  \n\n    叶片衰老过程由基因表达调控，是主动的细胞程序性死亡过程。\n\n    衰老时：光合效率降低，叶绿素被破坏，叶黄素和胡萝卜素较稳定，叶片变黄或红。\n\n    可再利用物质运回茎、幼嫩组织或储藏器官。\n\n  12. 叶的脱落与离层  \n\n      离层  ：叶柄基部形成的数层薄壁细胞，胞间层黏液化或初生壁解体，使叶脱落。\n\n      保护层  ：离层下方形成的木栓细胞层，保护断面，防止水分散失和病菌入侵。\n\n    环境因素：低温、短日照是影响脱落的主要环境因素。","note":null},{"id":"botany-7","subject":"植物学","number":7,"title":"营养器官变态","unit":"章","minutes":6,"html":"<h3>第6组 · 根的变态<\/h3>\n<p><strong>1. 贮藏根<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>发育来源<\/th><th>代表<\/th><\/tr><\/thead><tbody><tr><td>肉质直根<\/td><td>主根 + 下胚轴<\/td><td>萝卜、胡萝卜、甜菜<\/td><\/tr><tr><td>块根<\/td><td>侧根或不定根<\/td><td>甘薯、木薯、何首乌<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>2. 气生根<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>功能<\/th><th>代表<\/th><\/tr><\/thead><tbody><tr><td>支柱根<\/td><td>支持（从茎节生出，入土）<\/td><td>玉米、高粱<\/td><\/tr><tr><td>攀缘根<\/td><td>攀附他物<\/td><td>爬山虎（顶端有吸盘）、常春藤<\/td><\/tr><tr><td>呼吸根<\/td><td>通气（向上生长，露出水面/地面）<\/td><td>红树、水松<\/td><\/tr><\/tbody><\/table><\/div>\n<h3>第7组 · 茎的变态<\/h3>\n<p><strong>3. 地下茎（极高频，注意区分）<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>特点<\/th><th>代表<\/th><\/tr><\/thead><tbody><tr><td>根状茎<\/td><td>横走地下，有节和节间，有鳞片叶<\/td><td>藕、姜、竹、芦苇<\/td><\/tr><tr><td>块茎<\/td><td>顶端膨大，有芽眼（节）<\/td><td>马铃薯<\/td><\/tr><tr><td>鳞茎<\/td><td>短缩茎盘 + 肉质鳞片叶<\/td><td>洋葱、大蒜、百合<\/td><\/tr><tr><td>球茎<\/td><td>球形，有顶芽，节明显<\/td><td>荸荠、慈姑、芋<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>⚠️ 经典易错点（必考陷阱）<\/strong><\/p>\n<ul>\n<li>马铃薯是<strong>块茎<\/strong>（茎的变态）。<\/li>\n<\/ul>\n<ul>\n<li>甘薯是<strong>块根<\/strong>（根的变态）。<\/li>\n<\/ul>\n<p><strong>4. 地上茎<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>功能/特点<\/th><th>代表<\/th><\/tr><\/thead><tbody><tr><td>茎卷须<\/td><td>攀缘<\/td><td>葡萄、南瓜、黄瓜<\/td><\/tr><tr><td>茎刺<\/td><td>保护<\/td><td>山楂、皂荚<\/td><\/tr><tr><td>肉质茎<\/td><td>贮藏水分 + 光合<\/td><td>仙人掌<\/td><\/tr><tr><td>叶状茎<\/td><td>替代叶进行光合<\/td><td>假叶树、竹节蓼、昙花<\/td><\/tr><\/tbody><\/table><\/div>\n<h3>第8组 · 叶的变态<\/h3>\n<p><strong>5. 叶的变态<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>特点<\/th><th>代表<\/th><\/tr><\/thead><tbody><tr><td>鳞叶<\/td><td>鳞片或肉质肥厚的变态叶<\/td><td>洋葱、百合<\/td><\/tr><tr><td>叶卷须<\/td><td>复叶顶端小叶变为卷须<\/td><td>豌豆<\/td><\/tr><tr><td>叶刺<\/td><td>叶变为刺状<\/td><td>仙人掌<\/td><\/tr><tr><td>捕虫叶<\/td><td>叶变为捕虫器<\/td><td>猪笼草<\/td><\/tr><\/tbody><\/table><\/div>\n<h3>第9组 · 同源器官 vs 同功器官（名词解释必考）<\/h3>\n<p><strong>6. 定义 + 举例<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th><\/th><th>定义<\/th><th>举例<\/th><\/tr><\/thead><tbody><tr><td>同源器官<\/td><td>来源相同，功能/形态不同<\/td><td>茎刺（山楂）和茎卷须（葡萄）都是茎变的<\/td><\/tr><tr><td>同功器官<\/td><td>来源不同，功能/形态相似<\/td><td>茎刺（山楂）和叶刺（仙人掌）都起保护作用<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>一句话总结<\/strong>：同源看<strong>来源<\/strong>，同功看<strong>功能<\/strong>。<\/p>","plain":"    第6组 · 根的变态\n\n  1. 贮藏根  \n\n  类型   发育来源   代表  \n  ---   ---   ---  \n  肉质直根   主根 + 下胚轴   萝卜、胡萝卜、甜菜  \n  块根   侧根或不定根   甘薯、木薯、何首乌  \n\n  2. 气生根  \n\n  类型   功能   代表  \n  ---   ---   ---  \n  支柱根   支持（从茎节生出，入土）   玉米、高粱  \n  攀缘根   攀附他物   爬山虎（顶端有吸盘）、常春藤  \n  呼吸根   通气（向上生长，露出水面/地面）   红树、水松  \n\n    第7组 · 茎的变态\n\n  3. 地下茎（极高频，注意区分）  \n\n  类型   特点   代表  \n  ---   ---   ---  \n  根状茎   横走地下，有节和节间，有鳞片叶   藕、姜、竹、芦苇  \n  块茎   顶端膨大，有芽眼（节）   马铃薯  \n  鳞茎   短缩茎盘 + 肉质鳞片叶   洋葱、大蒜、百合  \n  球茎   球形，有顶芽，节明显   荸荠、慈姑、芋  \n\n  ⚠️ 经典易错点（必考陷阱）  \n\n    马铃薯是  块茎  （茎的变态）。\n\n    甘薯是  块根  （根的变态）。\n\n  4. 地上茎  \n\n  类型   功能/特点   代表  \n  ---   ---   ---  \n  茎卷须   攀缘   葡萄、南瓜、黄瓜  \n  茎刺   保护   山楂、皂荚  \n  肉质茎   贮藏水分 + 光合   仙人掌  \n  叶状茎   替代叶进行光合   假叶树、竹节蓼、昙花  \n\n    第8组 · 叶的变态\n\n  5. 叶的变态  \n\n  类型   特点   代表  \n  ---   ---   ---  \n  鳞叶   鳞片或肉质肥厚的变态叶   洋葱、百合  \n  叶卷须   复叶顶端小叶变为卷须   豌豆  \n  叶刺   叶变为刺状   仙人掌  \n  捕虫叶   叶变为捕虫器   猪笼草  \n\n    第9组 · 同源器官 vs 同功器官（名词解释必考）\n\n  6. 定义 + 举例  \n\n     定义   举例  \n  ---   ---   ---  \n  同源器官   来源相同，功能/形态不同   茎刺（山楂）和茎卷须（葡萄）都是茎变的  \n  同功器官   来源不同，功能/形态相似   茎刺（山楂）和叶刺（仙人掌）都起保护作用  \n\n  一句话总结  ：同源看  来源  ，同功看  功能  。","note":null},{"id":"botany-8","subject":"植物学","number":8,"title":"花","unit":"章","minutes":6,"html":"<h3>第1组 · 花的组成与类型<\/h3>\n<p><strong>1. 典型花的组成（由外至内）<\/strong><\/p>\n<ul>\n<li><strong>花柄<\/strong>：着生花的小枝，连接茎和花。<\/li>\n<\/ul>\n<ul>\n<li><strong>花托<\/strong>：花柄顶端膨大部分，花的各部分着生其上。<\/li>\n<\/ul>\n<ul>\n<li><strong>花被<\/strong>：花萼 + 花冠。<\/li>\n<\/ul>\n<ul>\n<li><strong>雄蕊群<\/strong>：所有雄蕊的总称。<\/li>\n<\/ul>\n<ul>\n<li><strong>雌蕊群<\/strong>：所有雌蕊的总称。<\/li>\n<\/ul>\n<p><strong>2. 完全花 vs 不完全花<\/strong><\/p>\n<ul>\n<li>完全花：花萼、花冠、雄蕊、雌蕊四轮齐备。<\/li>\n<\/ul>\n<ul>\n<li>不完全花：缺少其中一轮或数轮。<\/li>\n<\/ul>\n<p><strong>3. 花被的类型<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>定义<\/th><th>举例<\/th><\/tr><\/thead><tbody><tr><td>双被花<\/td><td>花萼和花冠均存在<\/td><td>油菜<\/td><\/tr><tr><td>单被花<\/td><td>只有花萼或只有花冠<\/td><td>荞麦、百合<\/td><\/tr><tr><td>无被花<\/td><td>花被完全退化<\/td><td>杨、柳<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>4. 花萼<\/strong><\/p>\n<ul>\n<li>离萼：萼片各自分离。<\/li>\n<\/ul>\n<ul>\n<li>合萼：萼片彼此联合，下端为萼筒，上端为萼裂片。<\/li>\n<\/ul>\n<ul>\n<li>宿萼：花萼保留到果实成熟（如柿、茄）。<\/li>\n<\/ul>\n<p><strong>5. 花冠<\/strong><\/p>\n<ul>\n<li>离瓣花：花瓣分离。<\/li>\n<\/ul>\n<ul>\n<li>合瓣花：花瓣联合。<\/li>\n<\/ul>\n<ul>\n<li>常见类型：十字形花冠（十字花科）、蝶形花冠（豆科）、钟状、漏斗状、舌状等。<\/li>\n<\/ul>\n<h3>第2组 · 雄蕊与雌蕊<\/h3>\n<p><strong>6. 雄蕊组成<\/strong><\/p>\n<ul>\n<li>花药 + 花丝。<\/li>\n<\/ul>\n<ul>\n<li>花药一般由4个花粉囊组成，产生花粉粒。<\/li>\n<\/ul>\n<p><strong>7. 六种特殊雄蕊类型<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>特征<\/th><th>代表科<\/th><\/tr><\/thead><tbody><tr><td>单体雄蕊<\/td><td>花丝联合成一体<\/td><td>锦葵科（棉）<\/td><\/tr><tr><td>二体雄蕊<\/td><td>花丝联合成两组（9+1）<\/td><td>豆科<\/td><\/tr><tr><td>多体雄蕊<\/td><td>花丝联合成多组<\/td><td>金丝桃科<\/td><\/tr><tr><td>聚药雄蕊<\/td><td>花药联合，花丝分离<\/td><td>菊科<\/td><\/tr><tr><td>二强雄蕊<\/td><td>4枚，2长2短<\/td><td>唇形科、玄参科<\/td><\/tr><tr><td>四强雄蕊<\/td><td>6枚，4长2短<\/td><td>十字花科<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>8. 雌蕊组成<\/strong><\/p>\n<ul>\n<li>柱头 + 花柱 + 子房。<\/li>\n<\/ul>\n<ul>\n<li>心皮是雌蕊的基本单位（变态叶）。<\/li>\n<\/ul>\n<p><strong>9. 雌蕊类型<\/strong><\/p>\n<ul>\n<li>单雌蕊：1个心皮（大豆）。<\/li>\n<\/ul>\n<ul>\n<li>离生单雌蕊：多心皮各自分离（草莓、八角）。<\/li>\n<\/ul>\n<ul>\n<li>复雌蕊：2个以上心皮联合（棉）。<\/li>\n<\/ul>\n<p><strong>10. 子房位置<\/strong><\/p>\n<ul>\n<li>上位子房、半下位子房、下位子房。<\/li>\n<\/ul>\n<p><strong>11. 胎座类型<\/strong><\/p>\n<ul>\n<li>边缘胎座、侧膜胎座、中轴胎座、特立中央胎座。<\/li>\n<\/ul>\n<p><strong>12. 胚珠类型<\/strong><\/p>\n<ul>\n<li>直生胚珠、横生胚珠、弯生胚珠、倒生胚珠。<\/li>\n<\/ul>\n<h3>第3组 · 花程式与花序<\/h3>\n<p><strong>13. 花程式符号规则<\/strong><\/p>\n<ul>\n<li>K = 花萼，C = 花冠，A = 雄蕊群，G = 雌蕊群，P = 花被。<\/li>\n<\/ul>\n<ul>\n<li>＊ = 辐射对称，↑ = 两侧对称。<\/li>\n<\/ul>\n<ul>\n<li>⚥ = 两性花，♂ = 雄花，♀ = 雌花。<\/li>\n<\/ul>\n<ul>\n<li>数字加括号表示合生，加号表示分轮/分组。<\/li>\n<\/ul>\n<ul>\n<li>G右下角数字依次表示心皮数、子房室数、胚珠数，用冒号连接。<\/li>\n<\/ul>\n<ul>\n<li>下划线：一条 = 子房上位，两条 = 子房下位，三条 = 半下位。<\/li>\n<\/ul>\n<p><strong>14. 花程式示例<\/strong><\/p>\n<ul>\n<li>十字花科：* ⚥ K2+2 C4 A2+4 G(2:1:∞)<\/li>\n<\/ul>\n<ul>\n<li>解释：两性、辐射对称；花萼4枚、分两轮且分离；花瓣4枚、分离；雄蕊6枚、分离，为四强雄蕊（外轮2短、内轮4长）；子房上位，2心皮合生，1室，胚珠多数。<\/li>\n<\/ul>\n<p><strong>15. 花序类型<\/strong><\/p>\n<ul>\n<li>无限花序：总状、穗状、伞形、头状、柔荑等。<\/li>\n<\/ul>\n<ul>\n<li>有限花序：单歧聚伞、二歧聚伞、多歧聚伞。<\/li>\n<\/ul>\n<h3>第4组 · 开花传粉与受精<\/h3>\n<p><strong>16. 开花<\/strong><\/p>\n<ul>\n<li>雄蕊花粉粒和雌蕊胚囊成熟，花被展开，露出雄蕊雌蕊。<\/li>\n<\/ul>\n<p><strong>17. 传粉方式<\/strong><\/p>\n<ul>\n<li>自花传粉：小麦、大麦、棉花、豆类、豌豆（闭花受精）。<\/li>\n<\/ul>\n<ul>\n<li>异花传粉：玉米、向日葵、瓜类、苹果。<\/li>\n<\/ul>\n<p><strong>18. 自花传粉的生物学意义<\/strong><\/p>\n<ul>\n<li>优点：避免花粉被昆虫吞食或雨水淋湿破坏；在异花传粉条件缺乏时保证繁衍。<\/li>\n<\/ul>\n<ul>\n<li>缺点：长期自花传粉导致近交衰退（植株变矮、结实率降低、抗逆性变弱）。<\/li>\n<\/ul>\n<p><strong>19. 异花传粉优于自花传粉的原因<\/strong><\/p>\n<ul>\n<li>雌雄配子生活条件差异大，后代生活力和适应性强。<\/li>\n<\/ul>\n<p><strong>20. 植物对异花传粉的适应<\/strong><\/p>\n<ul>\n<li>单性花、雌雄蕊异熟、雌雄蕊异长、自花不亲和。<\/li>\n<\/ul>\n<p><strong>21. 双受精<\/strong><\/p>\n<ul>\n<li>一个精子 + 卵细胞（n）→ 合子（2n）→ 胚。<\/li>\n<\/ul>\n<ul>\n<li>另一个精子 + 两个极核（n+n）→ 初生胚乳核（3n）→ 胚乳。<\/li>\n<\/ul>\n<p><strong>22. 双受精的生物学意义（3条）<\/strong><\/p>\n<ul>\n<li>①恢复染色体数目：精卵融合形成2n合子，恢复亲本染色体数，保证物种遗传稳定性。<\/li>\n<\/ul>\n<ul>\n<li>②遗传重组：父母本遗传物质重组，后代具双亲遗传性，增强生活力和适应性。<\/li>\n<\/ul>\n<ul>\n<li>③胚乳遗传基础：3n胚乳具双亲遗传特性，为胚发育提供更好营养。<\/li>\n<\/ul>","plain":"    第1组 · 花的组成与类型\n\n  1. 典型花的组成（由外至内）  \n\n      花柄  ：着生花的小枝，连接茎和花。\n\n      花托  ：花柄顶端膨大部分，花的各部分着生其上。\n\n      花被  ：花萼 + 花冠。\n\n      雄蕊群  ：所有雄蕊的总称。\n\n      雌蕊群  ：所有雌蕊的总称。\n\n  2. 完全花 vs 不完全花  \n\n    完全花：花萼、花冠、雄蕊、雌蕊四轮齐备。\n\n    不完全花：缺少其中一轮或数轮。\n\n  3. 花被的类型  \n\n  类型   定义   举例  \n  ---   ---   ---  \n  双被花   花萼和花冠均存在   油菜  \n  单被花   只有花萼或只有花冠   荞麦、百合  \n  无被花   花被完全退化   杨、柳  \n\n  4. 花萼  \n\n    离萼：萼片各自分离。\n\n    合萼：萼片彼此联合，下端为萼筒，上端为萼裂片。\n\n    宿萼：花萼保留到果实成熟（如柿、茄）。\n\n  5. 花冠  \n\n    离瓣花：花瓣分离。\n\n    合瓣花：花瓣联合。\n\n    常见类型：十字形花冠（十字花科）、蝶形花冠（豆科）、钟状、漏斗状、舌状等。\n\n    第2组 · 雄蕊与雌蕊\n\n  6. 雄蕊组成  \n\n    花药 + 花丝。\n\n    花药一般由4个花粉囊组成，产生花粉粒。\n\n  7. 六种特殊雄蕊类型  \n\n  类型   特征   代表科  \n  ---   ---   ---  \n  单体雄蕊   花丝联合成一体   锦葵科（棉）  \n  二体雄蕊   花丝联合成两组（9+1）   豆科  \n  多体雄蕊   花丝联合成多组   金丝桃科  \n  聚药雄蕊   花药联合，花丝分离   菊科  \n  二强雄蕊   4枚，2长2短   唇形科、玄参科  \n  四强雄蕊   6枚，4长2短   十字花科  \n\n  8. 雌蕊组成  \n\n    柱头 + 花柱 + 子房。\n\n    心皮是雌蕊的基本单位（变态叶）。\n\n  9. 雌蕊类型  \n\n    单雌蕊：1个心皮（大豆）。\n\n    离生单雌蕊：多心皮各自分离（草莓、八角）。\n\n    复雌蕊：2个以上心皮联合（棉）。\n\n  10. 子房位置  \n\n    上位子房、半下位子房、下位子房。\n\n  11. 胎座类型  \n\n    边缘胎座、侧膜胎座、中轴胎座、特立中央胎座。\n\n  12. 胚珠类型  \n\n    直生胚珠、横生胚珠、弯生胚珠、倒生胚珠。\n\n    第3组 · 花程式与花序\n\n  13. 花程式符号规则  \n\n    K = 花萼，C = 花冠，A = 雄蕊群，G = 雌蕊群，P = 花被。\n\n    ＊ = 辐射对称，↑ = 两侧对称。\n\n    ⚥ = 两性花，♂ = 雄花，♀ = 雌花。\n\n    数字加括号表示合生，加号表示分轮/分组。\n\n    G右下角数字依次表示心皮数、子房室数、胚珠数，用冒号连接。\n\n    下划线：一条 = 子房上位，两条 = 子房下位，三条 = 半下位。\n\n  14. 花程式示例  \n\n    十字花科：  ⚥ K2+2 C4 A2+4 G(2:1:∞)\n\n    解释：两性、辐射对称；花萼4枚、分两轮且分离；花瓣4枚、分离；雄蕊6枚、分离，为四强雄蕊（外轮2短、内轮4长）；子房上位，2心皮合生，1室，胚珠多数。\n\n  15. 花序类型  \n\n    无限花序：总状、穗状、伞形、头状、柔荑等。\n\n    有限花序：单歧聚伞、二歧聚伞、多歧聚伞。\n\n    第4组 · 开花传粉与受精\n\n  16. 开花  \n\n    雄蕊花粉粒和雌蕊胚囊成熟，花被展开，露出雄蕊雌蕊。\n\n  17. 传粉方式  \n\n    自花传粉：小麦、大麦、棉花、豆类、豌豆（闭花受精）。\n\n    异花传粉：玉米、向日葵、瓜类、苹果。\n\n  18. 自花传粉的生物学意义  \n\n    优点：避免花粉被昆虫吞食或雨水淋湿破坏；在异花传粉条件缺乏时保证繁衍。\n\n    缺点：长期自花传粉导致近交衰退（植株变矮、结实率降低、抗逆性变弱）。\n\n  19. 异花传粉优于自花传粉的原因  \n\n    雌雄配子生活条件差异大，后代生活力和适应性强。\n\n  20. 植物对异花传粉的适应  \n\n    单性花、雌雄蕊异熟、雌雄蕊异长、自花不亲和。\n\n  21. 双受精  \n\n    一个精子 + 卵细胞（n）→ 合子（2n）→ 胚。\n\n    另一个精子 + 两个极核（n+n）→ 初生胚乳核（3n）→ 胚乳。\n\n  22. 双受精的生物学意义（3条）  \n\n    ①恢复染色体数目：精卵融合形成2n合子，恢复亲本染色体数，保证物种遗传稳定性。\n\n    ②遗传重组：父母本遗传物质重组，后代具双亲遗传性，增强生活力和适应性。\n\n    ③胚乳遗传基础：3n胚乳具双亲遗传特性，为胚发育提供更好营养。","note":"十字花科常见花程式应写为 `* ⚥ K2+2 C4 A2+4 G(2:1:∞)`；花萼与雄蕊分离，不写成合生。"},{"id":"botany-9","subject":"植物学","number":9,"title":"果实和种子","unit":"章","minutes":5,"html":"<h3>第5组 · 果实类型<\/h3>\n<p><strong>1. 真果 vs 假果<\/strong><\/p>\n<ul>\n<li>真果：单纯由子房发育而来（桃、李、杏、大豆、番茄）。<\/li>\n<\/ul>\n<ul>\n<li>假果：子房 + 花托/花萼/花序轴参与（苹果、梨、草莓、菠萝）。<\/li>\n<\/ul>\n<p><strong>2. 单果、聚合果、聚花果<\/strong><\/p>\n<ul>\n<li>单果：一朵花中一个雌蕊发育成一个果实（桃、番茄）。<\/li>\n<\/ul>\n<ul>\n<li>聚合果：一朵花中多个离生雌蕊，小果聚生花托（草莓、八角、玉兰）。<\/li>\n<\/ul>\n<ul>\n<li>聚花果：整个花序发育成一个果实，花序轴参与（菠萝、无花果、桑葚）。<\/li>\n<\/ul>\n<p><strong>3. 肉果 vs 干果<\/strong><\/p>\n<ul>\n<li>肉果：成熟后果皮肉质多汁（浆果、核果、梨果、瓠果）。<\/li>\n<\/ul>\n<ul>\n<li>干果：成熟后果皮干硬，分裂果（荚果、角果、蒴果）和闭果（瘦果、颖果、坚果、翅果）。<\/li>\n<\/ul>\n<p><strong>4. 重点代表植物与果实对应<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>代表植物<\/th><th>果实类型<\/th><\/tr><\/thead><tbody><tr><td>大豆<\/td><td>荚果（裂果）<\/td><\/tr><tr><td>油菜<\/td><td>角果（裂果）<\/td><\/tr><tr><td>水稻/小麦<\/td><td>颖果（闭果）<\/td><\/tr><tr><td>向日葵<\/td><td>瘦果（闭果）<\/td><\/tr><tr><td>桃<\/td><td>核果（肉果）<\/td><\/tr><tr><td>苹果<\/td><td>梨果（肉果，假果）<\/td><\/tr><\/tbody><\/table><\/div>\n<h3>第6组 · 种子与胚乳发育<\/h3>\n<p><strong>5. 种子发育来源<\/strong><\/p>\n<ul>\n<li>胚 ← 受精卵；胚乳 ← 受精极核；种皮 ← 珠被。<\/li>\n<\/ul>\n<p><strong>6. 胚乳发育类型<\/strong><\/p>\n<ul>\n<li>核型：初生胚乳核多次分裂不伴随细胞壁形成，后期形成细胞（最普遍）。<\/li>\n<\/ul>\n<ul>\n<li>细胞型：每次分裂伴随细胞壁形成。<\/li>\n<\/ul>\n<ul>\n<li>沼生目型：介于两者之间，第一次分裂将胚囊分为两室，珠孔端游离核分裂后形成细胞，合点端保持合胞体。<\/li>\n<\/ul>\n<p><strong>7. 无融合生殖<\/strong><\/p>\n<ul>\n<li>定义：不经过精卵融合产生胚的现象。<\/li>\n<\/ul>\n<ul>\n<li>类型：孤雌生殖、无配子生殖、不定胚。<\/li>\n<\/ul>\n<ul>\n<li>应用：固定杂种优势。<\/li>\n<\/ul>\n<p><strong>8. 多胚现象<\/strong><\/p>\n<ul>\n<li>一粒种子产生两个或以上胚。<\/li>\n<\/ul>\n<ul>\n<li>原因：无融合生殖、多个胚囊、受精卵分裂成几个胚。<\/li>\n<\/ul>\n<p><strong>9. 单性结实<\/strong><\/p>\n<ul>\n<li>不经过受精作用也能结实，形成无子果实（香蕉、无子葡萄）。<\/li>\n<\/ul>","plain":"    第5组 · 果实类型\n\n  1. 真果 vs 假果  \n\n    真果：单纯由子房发育而来（桃、李、杏、大豆、番茄）。\n\n    假果：子房 + 花托/花萼/花序轴参与（苹果、梨、草莓、菠萝）。\n\n  2. 单果、聚合果、聚花果  \n\n    单果：一朵花中一个雌蕊发育成一个果实（桃、番茄）。\n\n    聚合果：一朵花中多个离生雌蕊，小果聚生花托（草莓、八角、玉兰）。\n\n    聚花果：整个花序发育成一个果实，花序轴参与（菠萝、无花果、桑葚）。\n\n  3. 肉果 vs 干果  \n\n    肉果：成熟后果皮肉质多汁（浆果、核果、梨果、瓠果）。\n\n    干果：成熟后果皮干硬，分裂果（荚果、角果、蒴果）和闭果（瘦果、颖果、坚果、翅果）。\n\n  4. 重点代表植物与果实对应  \n\n  代表植物   果实类型  \n  ---   ---  \n  大豆   荚果（裂果）  \n  油菜   角果（裂果）  \n  水稻/小麦   颖果（闭果）  \n  向日葵   瘦果（闭果）  \n  桃   核果（肉果）  \n  苹果   梨果（肉果，假果）  \n\n    第6组 · 种子与胚乳发育\n\n  5. 种子发育来源  \n\n    胚 ← 受精卵；胚乳 ← 受精极核；种皮 ← 珠被。\n\n  6. 胚乳发育类型  \n\n    核型：初生胚乳核多次分裂不伴随细胞壁形成，后期形成细胞（最普遍）。\n\n    细胞型：每次分裂伴随细胞壁形成。\n\n    沼生目型：介于两者之间，第一次分裂将胚囊分为两室，珠孔端游离核分裂后形成细胞，合点端保持合胞体。\n\n  7. 无融合生殖  \n\n    定义：不经过精卵融合产生胚的现象。\n\n    类型：孤雌生殖、无配子生殖、不定胚。\n\n    应用：固定杂种优势。\n\n  8. 多胚现象  \n\n    一粒种子产生两个或以上胚。\n\n    原因：无融合生殖、多个胚囊、受精卵分裂成几个胚。\n\n  9. 单性结实  \n\n    不经过受精作用也能结实，形成无子果实（香蕉、无子葡萄）。","note":null},{"id":"botany-10","subject":"植物学","number":10,"title":"植物类群与被子植物分类","unit":"章","minutes":8,"html":"<h3>第1组 · 分类基础与植物界类群<\/h3>\n<p><strong>1. 植物分类的各级单位（由大到小）<\/strong><\/p>\n<ul>\n<li>界、门、纲、目、科、属、种<\/li>\n<\/ul>\n<p><strong>2. “种”的定义<\/strong><\/p>\n<ul>\n<li>种是生物分类的基本单位，具有一定自然分布区和一定生理形态特征的生物类群。<\/li>\n<\/ul>\n<ul>\n<li>品种不属于自然分类单位，是栽培学上的变异类型。<\/li>\n<\/ul>\n<p><strong>3. 生殖隔离<\/strong><\/p>\n<ul>\n<li>一个物种的个体不能与其他物种进行生殖结合，产生有生殖能力的后代。<\/li>\n<\/ul>\n<p><strong>4. 低等植物 vs 高等植物<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th><\/th><th>低等植物<\/th><th>高等植物<\/th><\/tr><\/thead><tbody><tr><td>结构<\/td><td>无根茎叶分化（原植体）<\/td><td>有根茎叶分化（苔藓有茎叶无根）<\/td><\/tr><tr><td>胚<\/td><td>无胚<\/td><td>有胚<\/td><\/tr><tr><td>代表<\/td><td>藻类、菌类、地衣<\/td><td>苔藓、蕨类、裸子、被子<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>5. 孢子植物 vs 种子植物<\/strong><\/p>\n<ul>\n<li>孢子植物：藻类、菌类、苔藓、蕨类（用孢子繁殖，不产生种子）。<\/li>\n<\/ul>\n<ul>\n<li>种子植物：裸子植物、被子植物（产生种子繁殖）。<\/li>\n<\/ul>\n<p><strong>6. 四大高等植物对比（简答必背）<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>对比项<\/th><th>苔藓植物<\/th><th>蕨类植物<\/th><th>裸子植物<\/th><th>被子植物<\/th><\/tr><\/thead><tbody><tr><td>孢子体<\/td><td>弱，寄生于配子体<\/td><td>发达，独立生活<\/td><td>极发达，多年生木本<\/td><td>极发达，草本/木本<\/td><\/tr><tr><td>配子体<\/td><td>占优势，独立生活<\/td><td>小，独立生活（原叶体）<\/td><td>寄生在孢子体上<\/td><td>寄生在孢子体上<\/td><\/tr><tr><td>受精方式<\/td><td>需要水<\/td><td>需要水<\/td><td>不需要水（花粉管）<\/td><td>不需要水（花粉管）<\/td><\/tr><tr><td>种子<\/td><td>无<\/td><td>无<\/td><td>有，裸露<\/td><td>有，果皮包被<\/td><\/tr><tr><td>双受精<\/td><td>无<\/td><td>无<\/td><td>无<\/td><td>有（被子植物特有）<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>7. 演化趋势<\/strong><\/p>\n<ul>\n<li>苔藓→蕨类→裸子→被子：孢子体越来越发达，配子体越来越退化，对水的依赖越来越小。<\/li>\n<\/ul>\n<p><strong>8. 裸子植物的主要特征<\/strong><\/p>\n<ul>\n<li>①孢子体发达，多年生木本<\/li>\n<\/ul>\n<ul>\n<li>②种子裸露，无果实<\/li>\n<\/ul>\n<ul>\n<li>③配子体寄生<\/li>\n<\/ul>\n<ul>\n<li>④有颈卵器构造<\/li>\n<\/ul>\n<ul>\n<li>⑤花粉管产生，受精不需要水<\/li>\n<\/ul>\n<ul>\n<li>⑥具多胚现象<\/li>\n<\/ul>\n<p><strong>9. 被子植物的主要特征<\/strong><\/p>\n<ul>\n<li>①具有真正的花<\/li>\n<\/ul>\n<ul>\n<li>②具雌蕊，形成果实<\/li>\n<\/ul>\n<ul>\n<li>③具有双受精现象（被子植物特有）<\/li>\n<\/ul>\n<ul>\n<li>④孢子体高度发达<\/li>\n<\/ul>\n<ul>\n<li>⑤配子体进一步简化<\/li>\n<\/ul>\n<h3>第2组 · 双子叶 vs 单子叶与重点科<\/h3>\n<p><strong>10. 双子叶 vs 单子叶<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>对比项<\/th><th>双子叶植物<\/th><th>单子叶植物<\/th><\/tr><\/thead><tbody><tr><td>子叶数<\/td><td>2片<\/td><td>1片<\/td><\/tr><tr><td>根系<\/td><td>直根系<\/td><td>须根系<\/td><\/tr><tr><td>叶脉<\/td><td>网状脉<\/td><td>平行脉<\/td><\/tr><tr><td>维管束<\/td><td>环状排列，有形成层<\/td><td>散生排列，无形成层<\/td><\/tr><tr><td>花基数<\/td><td>4或5<\/td><td>3<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>11. 重点科识别特征<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>科<\/th><th>识别要点<\/th><th>代表<\/th><\/tr><\/thead><tbody><tr><td>十字花科<\/td><td>十字形花冠、四强雄蕊（6枚4长2短）、角果<\/td><td>油菜、白菜、萝卜<\/td><\/tr><tr><td>豆科<\/td><td>蝶形花冠、二体雄蕊（9+1）、荚果、根瘤<\/td><td>大豆、花生、豌豆<\/td><\/tr><tr><td>蔷薇科<\/td><td>花萼/花冠/雄蕊均5数，核果/梨果/聚合果<\/td><td>苹果、梨、桃、草莓<\/td><\/tr><tr><td>菊科<\/td><td>头状花序、聚药雄蕊、瘦果<\/td><td>向日葵、蒲公英、菊花<\/td><\/tr><tr><td>禾本科<\/td><td>秆有节、叶鞘抱茎、颖果、小穗<\/td><td>水稻、小麦、玉米<\/td><\/tr><tr><td>葫芦科<\/td><td>茎具卷须、单性花、瓠果<\/td><td>南瓜、黄瓜、西瓜<\/td><\/tr><tr><td>茄科<\/td><td>花萼宿存、花冠轮状、浆果或蒴果<\/td><td>番茄、马铃薯、茄子<\/td><\/tr><tr><td>伞形科<\/td><td>伞形花序/复伞形花序、双悬果、叶鞘抱茎<\/td><td>胡萝卜、芹菜、香菜<\/td><\/tr><\/tbody><\/table><\/div>\n<h3>第3组 · 花程式<\/h3>\n<p><strong>12. 花程式符号规则<\/strong><\/p>\n<ul>\n<li>K = 花萼，C = 花冠，A = 雄蕊群，G = 雌蕊群，P = 花被。<\/li>\n<\/ul>\n<ul>\n<li>＊ = 辐射对称，↑ = 两侧对称。<\/li>\n<\/ul>\n<ul>\n<li>⚥ = 两性花，♂ = 雄花，♀ = 雌花。<\/li>\n<\/ul>\n<ul>\n<li>数字加括号表示合生，加号表示分轮/分组。<\/li>\n<\/ul>\n<ul>\n<li>G右下角数字依次表示心皮数、子房室数、胚珠数，用冒号连接。<\/li>\n<\/ul>\n<ul>\n<li>下划线：一条 = 子房上位，两条 = 子房下位，三条 = 半下位。<\/li>\n<\/ul>\n<p><strong>13. 花程式示例<\/strong><\/p>\n<ul>\n<li>十字花科：* ⚥ K2+2 C4 A2+4 G(2:1:∞)<\/li>\n<\/ul>\n<ul>\n<li>解释：两性、辐射对称；花萼4枚、分两轮且分离；花瓣4枚、分离；雄蕊6枚、分离，为四强雄蕊（外轮2短、内轮4长）；子房上位，2心皮合生，1室，胚珠多数。<\/li>\n<\/ul>","plain":"    第1组 · 分类基础与植物界类群\n\n  1. 植物分类的各级单位（由大到小）  \n\n    界、门、纲、目、科、属、种\n\n  2. “种”的定义  \n\n    种是生物分类的基本单位，具有一定自然分布区和一定生理形态特征的生物类群。\n\n    品种不属于自然分类单位，是栽培学上的变异类型。\n\n  3. 生殖隔离  \n\n    一个物种的个体不能与其他物种进行生殖结合，产生有生殖能力的后代。\n\n  4. 低等植物 vs 高等植物  \n\n     低等植物   高等植物  \n  ---   ---   ---  \n  结构   无根茎叶分化（原植体）   有根茎叶分化（苔藓有茎叶无根）  \n  胚   无胚   有胚  \n  代表   藻类、菌类、地衣   苔藓、蕨类、裸子、被子  \n\n  5. 孢子植物 vs 种子植物  \n\n    孢子植物：藻类、菌类、苔藓、蕨类（用孢子繁殖，不产生种子）。\n\n    种子植物：裸子植物、被子植物（产生种子繁殖）。\n\n  6. 四大高等植物对比（简答必背）  \n\n  对比项   苔藓植物   蕨类植物   裸子植物   被子植物  \n  ---   ---   ---   ---   ---  \n  孢子体   弱，寄生于配子体   发达，独立生活   极发达，多年生木本   极发达，草本/木本  \n  配子体   占优势，独立生活   小，独立生活（原叶体）   寄生在孢子体上   寄生在孢子体上  \n  受精方式   需要水   需要水   不需要水（花粉管）   不需要水（花粉管）  \n  种子   无   无   有，裸露   有，果皮包被  \n  双受精   无   无   无   有（被子植物特有）  \n\n  7. 演化趋势  \n\n    苔藓→蕨类→裸子→被子：孢子体越来越发达，配子体越来越退化，对水的依赖越来越小。\n\n  8. 裸子植物的主要特征  \n\n    ①孢子体发达，多年生木本\n\n    ②种子裸露，无果实\n\n    ③配子体寄生\n\n    ④有颈卵器构造\n\n    ⑤花粉管产生，受精不需要水\n\n    ⑥具多胚现象\n\n  9. 被子植物的主要特征  \n\n    ①具有真正的花\n\n    ②具雌蕊，形成果实\n\n    ③具有双受精现象（被子植物特有）\n\n    ④孢子体高度发达\n\n    ⑤配子体进一步简化\n\n    第2组 · 双子叶 vs 单子叶与重点科\n\n  10. 双子叶 vs 单子叶  \n\n  对比项   双子叶植物   单子叶植物  \n  ---   ---   ---  \n  子叶数   2片   1片  \n  根系   直根系   须根系  \n  叶脉   网状脉   平行脉  \n  维管束   环状排列，有形成层   散生排列，无形成层  \n  花基数   4或5   3  \n\n  11. 重点科识别特征  \n\n  科   识别要点   代表  \n  ---   ---   ---  \n  十字花科   十字形花冠、四强雄蕊（6枚4长2短）、角果   油菜、白菜、萝卜  \n  豆科   蝶形花冠、二体雄蕊（9+1）、荚果、根瘤   大豆、花生、豌豆  \n  蔷薇科   花萼/花冠/雄蕊均5数，核果/梨果/聚合果   苹果、梨、桃、草莓  \n  菊科   头状花序、聚药雄蕊、瘦果   向日葵、蒲公英、菊花  \n  禾本科   秆有节、叶鞘抱茎、颖果、小穗   水稻、小麦、玉米  \n  葫芦科   茎具卷须、单性花、瓠果   南瓜、黄瓜、西瓜  \n  茄科   花萼宿存、花冠轮状、浆果或蒴果   番茄、马铃薯、茄子  \n  伞形科   伞形花序/复伞形花序、双悬果、叶鞘抱茎   胡萝卜、芹菜、香菜  \n\n    第3组 · 花程式\n\n  12. 花程式符号规则  \n\n    K = 花萼，C = 花冠，A = 雄蕊群，G = 雌蕊群，P = 花被。\n\n    ＊ = 辐射对称，↑ = 两侧对称。\n\n    ⚥ = 两性花，♂ = 雄花，♀ = 雌花。\n\n    数字加括号表示合生，加号表示分轮/分组。\n\n    G右下角数字依次表示心皮数、子房室数、胚珠数，用冒号连接。\n\n    下划线：一条 = 子房上位，两条 = 子房下位，三条 = 半下位。\n\n  13. 花程式示例  \n\n    十字花科：  ⚥ K2+2 C4 A2+4 G(2:1:∞)\n\n    解释：两性、辐射对称；花萼4枚、分两轮且分离；花瓣4枚、分离；雄蕊6枚、分离，为四强雄蕊（外轮2短、内轮4长）；子房上位，2心皮合生，1室，胚珠多数。","note":"十字花科花程式中的花萼和雄蕊不要加表示合生的括号。卡片中的“每年必考”只能理解为复习优先级。"},{"id":"plant-physiology-1","subject":"植物生理学","number":1,"title":"水分生理","unit":"章","minutes":6,"html":"<h3>第12组 · 水势与细胞吸水<\/h3>\n<p><strong>1. 水势<\/strong><\/p>\n<ul>\n<li>定义：相同温度下，一个含水系统中一摩尔体积的水与一摩尔体积纯水之间的化学势差。<\/li>\n<\/ul>\n<ul>\n<li>纯水水势为0，溶液水势为负值。<\/li>\n<\/ul>\n<ul>\n<li>水从高水势流向低水势。<\/li>\n<\/ul>\n<p><strong>2. 成熟植物细胞水势组成<\/strong><\/p>\n<ul>\n<li>ψw = ψs + ψp（ψm和ψg忽略）。<\/li>\n<\/ul>\n<ul>\n<li>初始质壁分离时：ψp = 0，ψw = ψs。<\/li>\n<\/ul>\n<p><strong>3. 吸水方式<\/strong><\/p>\n<ul>\n<li>渗透吸水：有液泡细胞主要方式。<\/li>\n<\/ul>\n<ul>\n<li>吸胀吸水：无液泡细胞、风干种子。<\/li>\n<\/ul>\n<ul>\n<li>代谢吸水：需代谢能量。<\/li>\n<\/ul>\n<p><strong>4. 根系吸水<\/strong><\/p>\n<ul>\n<li>部位：根毛区。<\/li>\n<\/ul>\n<ul>\n<li>途径：质外体、共质体。<\/li>\n<\/ul>\n<ul>\n<li>动力：根压（主动，伤流和吐水证明）、蒸腾拉力（被动，高大植物主要）。<\/li>\n<\/ul>\n<h3>第13组 · 蒸腾作用<\/h3>\n<p><strong>5. 蒸腾作用定义<\/strong><\/p>\n<ul>\n<li>水分以气体状态从植物体表（主要是叶片）散失到大气中的过程。<\/li>\n<\/ul>\n<p><strong>6. 生理意义<\/strong><\/p>\n<ul>\n<li>①水分吸收和运输的主要动力。<\/li>\n<\/ul>\n<ul>\n<li>②促进矿物质和有机物吸收运输。<\/li>\n<\/ul>\n<ul>\n<li>③降低叶片温度，防止灼伤。<\/li>\n<\/ul>\n<p><strong>7. 指标<\/strong><\/p>\n<ul>\n<li>蒸腾速率：单位时间单位叶面积蒸腾水量。<\/li>\n<\/ul>\n<ul>\n<li>蒸腾效率：每蒸腾1kg水生成干物质克数。<\/li>\n<\/ul>\n<ul>\n<li>蒸腾系数：制造1g干物质消耗水分克数（蒸腾效率倒数）。<\/li>\n<\/ul>\n<p><strong>8. 气孔运动机理<\/strong><\/p>\n<ul>\n<li>保卫细胞吸水膨胀 → 气孔张开；失水萎蔫 → 气孔关闭。<\/li>\n<\/ul>\n<ul>\n<li>K⁺泵学说：光照 → 光合磷酸化产ATP → H⁺泵出 → K⁺内流 → 水势下降 → 吸水 → 气孔张开。<\/li>\n<\/ul>\n<ul>\n<li>苹果酸学说辅助。<\/li>\n<\/ul>\n<p><strong>9. 影响气孔因素<\/strong><\/p>\n<ul>\n<li>光照、温度、CO₂（低浓度促进）、水分（缺水关闭）、ABA（促进关闭）。<\/li>\n<\/ul>\n<h3>第14组 · 水分运输与合理灌溉<\/h3>\n<p><strong>10. 水分运输<\/strong><\/p>\n<ul>\n<li>长距离：导管/管胞（死细胞）。<\/li>\n<\/ul>\n<ul>\n<li>短距离：活细胞。<\/li>\n<\/ul>\n<ul>\n<li>动力：蒸腾拉力和根压。<\/li>\n<\/ul>\n<ul>\n<li>内聚力学说：水分子内聚力大于水柱张力，保证水柱连续。<\/li>\n<\/ul>\n<p><strong>11. 合理灌溉<\/strong><\/p>\n<ul>\n<li>水分临界期：对水分缺乏最敏感时期（如花粉母细胞四分体形成期）。<\/li>\n<\/ul>\n<ul>\n<li>根据作物需水规律、土壤指标、植物指标（叶水势、气孔开度等）进行灌溉。<\/li>\n<\/ul>","plain":"    第12组 · 水势与细胞吸水\n\n  1. 水势  \n\n    定义：相同温度下，一个含水系统中一摩尔体积的水与一摩尔体积纯水之间的化学势差。\n\n    纯水水势为0，溶液水势为负值。\n\n    水从高水势流向低水势。\n\n  2. 成熟植物细胞水势组成  \n\n    ψw = ψs + ψp（ψm和ψg忽略）。\n\n    初始质壁分离时：ψp = 0，ψw = ψs。\n\n  3. 吸水方式  \n\n    渗透吸水：有液泡细胞主要方式。\n\n    吸胀吸水：无液泡细胞、风干种子。\n\n    代谢吸水：需代谢能量。\n\n  4. 根系吸水  \n\n    部位：根毛区。\n\n    途径：质外体、共质体。\n\n    动力：根压（主动，伤流和吐水证明）、蒸腾拉力（被动，高大植物主要）。\n\n    第13组 · 蒸腾作用\n\n  5. 蒸腾作用定义  \n\n    水分以气体状态从植物体表（主要是叶片）散失到大气中的过程。\n\n  6. 生理意义  \n\n    ①水分吸收和运输的主要动力。\n\n    ②促进矿物质和有机物吸收运输。\n\n    ③降低叶片温度，防止灼伤。\n\n  7. 指标  \n\n    蒸腾速率：单位时间单位叶面积蒸腾水量。\n\n    蒸腾效率：每蒸腾1kg水生成干物质克数。\n\n    蒸腾系数：制造1g干物质消耗水分克数（蒸腾效率倒数）。\n\n  8. 气孔运动机理  \n\n    保卫细胞吸水膨胀 → 气孔张开；失水萎蔫 → 气孔关闭。\n\n    K⁺泵学说：光照 → 光合磷酸化产ATP → H⁺泵出 → K⁺内流 → 水势下降 → 吸水 → 气孔张开。\n\n    苹果酸学说辅助。\n\n  9. 影响气孔因素  \n\n    光照、温度、CO₂（低浓度促进）、水分（缺水关闭）、ABA（促进关闭）。\n\n    第14组 · 水分运输与合理灌溉\n\n  10. 水分运输  \n\n    长距离：导管/管胞（死细胞）。\n\n    短距离：活细胞。\n\n    动力：蒸腾拉力和根压。\n\n    内聚力学说：水分子内聚力大于水柱张力，保证水柱连续。\n\n  11. 合理灌溉  \n\n    水分临界期：对水分缺乏最敏感时期（如花粉母细胞四分体形成期）。\n\n    根据作物需水规律、土壤指标、植物指标（叶水势、气孔开度等）进行灌溉。","note":null},{"id":"plant-physiology-2","subject":"植物生理学","number":2,"title":"矿质及氮素营养","unit":"章","minutes":6,"html":"<h3>第10组 · 必需元素<\/h3>\n<p><strong>1. 必需元素判定标准<\/strong><\/p>\n<ul>\n<li>①缺乏不能完成生活史。<\/li>\n<\/ul>\n<ul>\n<li>②专一缺素症可恢复。<\/li>\n<\/ul>\n<ul>\n<li>③直接作用，非间接改善环境。<\/li>\n<\/ul>\n<p><strong>2. 大量元素 vs 微量元素<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>大量元素（9种）<\/th><th>微量元素（8种）<\/th><\/tr><\/thead><tbody><tr><td>C、H、O、N、P、K、Ca、Mg、S<\/td><td>Fe、Mn、B、Zn、Cu、Mo、Cl、Ni<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>3. 缺素症对应<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>元素<\/th><th>缺素症<\/th><th>关键词<\/th><\/tr><\/thead><tbody><tr><td>N<\/td><td>老叶先黄<\/td><td>生命元素（蛋白质/核酸/叶绿素）<\/td><\/tr><tr><td>P<\/td><td>暗绿/紫红<\/td><td>能量元素（ATP/核酸）<\/td><\/tr><tr><td>K<\/td><td>老叶边缘焦枯<\/td><td>品质元素（酶活化剂/渗透调节）<\/td><\/tr><tr><td>Mg<\/td><td>老叶脉间缺绿<\/td><td>叶绿素核心<\/td><\/tr><tr><td>Fe<\/td><td>幼叶脉间缺绿<\/td><td>华北果树黄叶病<\/td><\/tr><tr><td>Zn<\/td><td>小叶病/丛生病<\/td><td>IAA合成受阻<\/td><\/tr><tr><td>B<\/td><td>花而不实<\/td><td>花粉萌发和糖运输<\/td><\/tr><\/tbody><\/table><\/div>\n<h3>第11组 · 离子吸收<\/h3>\n<p><strong>4. 生理酸性盐 vs 生理碱性盐 vs 生理中性盐<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>定义<\/th><th>举例<\/th><\/tr><\/thead><tbody><tr><td>生理酸性盐<\/td><td>吸收阳离子多于阴离子→溶液变酸<\/td><td>(NH₄)₂SO₄<\/td><\/tr><tr><td>生理碱性盐<\/td><td>吸收阴离子多于阳离子→溶液变碱<\/td><td>NaNO₃<\/td><\/tr><tr><td>生理中性盐<\/td><td>吸收阴阳离子相近→pH不变<\/td><td>NH₄NO₃<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>5. 单盐毒害与离子拮抗<\/strong><\/p>\n<ul>\n<li>单盐毒害：植物培养在单一盐溶液中受害死亡。<\/li>\n<\/ul>\n<ul>\n<li>离子拮抗：在单盐溶液中加入少量其他盐类可消除毒害。<\/li>\n<\/ul>\n<p><strong>6. 水分与矿质吸收的关系<\/strong><\/p>\n<ul>\n<li>关联：①矿质须溶于水才能被吸收 ②矿质吸收降低渗透势→促进吸水。<\/li>\n<\/ul>\n<ul>\n<li>独立：①吸收不成比例 ②水分靠蒸腾拉力（被动），矿质靠主动吸收（主动）③水分去叶片，矿质去生长中心。<\/li>\n<\/ul>\n<h3>第12组 · 氮素营养与同化<\/h3>\n<p><strong>7. 硝酸盐的还原<\/strong><\/p>\n<ul>\n<li>硝酸盐 → 亚硝酸盐 → 氨。<\/li>\n<\/ul>\n<ul>\n<li>硝酸还原酶（NR）：含FAD、Cytb557、MoCo，关键酶。<\/li>\n<\/ul>\n<ul>\n<li>亚硝酸还原酶（NiR）：在叶绿体内进行。<\/li>\n<\/ul>\n<p><strong>8. 氮的同化<\/strong><\/p>\n<ul>\n<li>氨 + 酮酸 → 氨基酸（谷氨酸、天冬氨酸等）。<\/li>\n<\/ul>\n<ul>\n<li>氨基酸 → 蛋白质。<\/li>\n<\/ul>","plain":"    第10组 · 必需元素\n\n  1. 必需元素判定标准  \n\n    ①缺乏不能完成生活史。\n\n    ②专一缺素症可恢复。\n\n    ③直接作用，非间接改善环境。\n\n  2. 大量元素 vs 微量元素  \n\n  大量元素（9种）   微量元素（8种）  \n  ---   ---  \n  C、H、O、N、P、K、Ca、Mg、S   Fe、Mn、B、Zn、Cu、Mo、Cl、Ni  \n\n  3. 缺素症对应  \n\n  元素   缺素症   关键词  \n  ---   ---   ---  \n  N   老叶先黄   生命元素（蛋白质/核酸/叶绿素）  \n  P   暗绿/紫红   能量元素（ATP/核酸）  \n  K   老叶边缘焦枯   品质元素（酶活化剂/渗透调节）  \n  Mg   老叶脉间缺绿   叶绿素核心  \n  Fe   幼叶脉间缺绿   华北果树黄叶病  \n  Zn   小叶病/丛生病   IAA合成受阻  \n  B   花而不实   花粉萌发和糖运输  \n\n    第11组 · 离子吸收\n\n  4. 生理酸性盐 vs 生理碱性盐 vs 生理中性盐  \n\n  类型   定义   举例  \n  ---   ---   ---  \n  生理酸性盐   吸收阳离子多于阴离子→溶液变酸   (NH₄)₂SO₄  \n  生理碱性盐   吸收阴离子多于阳离子→溶液变碱   NaNO₃  \n  生理中性盐   吸收阴阳离子相近→pH不变   NH₄NO₃  \n\n  5. 单盐毒害与离子拮抗  \n\n    单盐毒害：植物培养在单一盐溶液中受害死亡。\n\n    离子拮抗：在单盐溶液中加入少量其他盐类可消除毒害。\n\n  6. 水分与矿质吸收的关系  \n\n    关联：①矿质须溶于水才能被吸收 ②矿质吸收降低渗透势→促进吸水。\n\n    独立：①吸收不成比例 ②水分靠蒸腾拉力（被动），矿质靠主动吸收（主动）③水分去叶片，矿质去生长中心。\n\n    第12组 · 氮素营养与同化\n\n  7. 硝酸盐的还原  \n\n    硝酸盐 → 亚硝酸盐 → 氨。\n\n    硝酸还原酶（NR）：含FAD、Cytb557、MoCo，关键酶。\n\n    亚硝酸还原酶（NiR）：在叶绿体内进行。\n\n  8. 氮的同化  \n\n    氨 + 酮酸 → 氨基酸（谷氨酸、天冬氨酸等）。\n\n    氨基酸 → 蛋白质。","note":"微量元素表实际列出8种，包括Ni。若学校教材采用不同统计口径，以指定教材为准。"},{"id":"plant-physiology-3","subject":"植物生理学","number":3,"title":"光合作用","unit":"章","minutes":8,"html":"<h3>第13组 · 光合作用概述与色素<\/h3>\n<p><strong>1. 光合作用定义<\/strong><\/p>\n<ul>\n<li>绿色植物吸收太阳光能，同化CO₂和H₂O，制造有机物并释放O₂的过程。<\/li>\n<\/ul>\n<p><strong>2. 光合作用的意义<\/strong><\/p>\n<ul>\n<li>①将无机物转变成有机物（绿色工厂）。<\/li>\n<\/ul>\n<ul>\n<li>②蓄积太阳能（能量转换站）。<\/li>\n<\/ul>\n<ul>\n<li>③净化环境，维持大气O₂和CO₂平衡。<\/li>\n<\/ul>\n<p><strong>3. 光合色素<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>色素<\/th><th>吸收光谱<\/th><th>功能<\/th><\/tr><\/thead><tbody><tr><td>叶绿素a<\/td><td>红光、蓝紫光<\/td><td>收集光能、光能转换（少数特殊状态）<\/td><\/tr><tr><td>叶绿素b<\/td><td>蓝紫光、红光<\/td><td>收集光能<\/td><\/tr><tr><td>类胡萝卜素<\/td><td>蓝紫光<\/td><td>收集光能、保护叶绿素<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>4. 荧光现象<\/strong><\/p>\n<ul>\n<li>叶绿素溶液照光后会发射出暗红色荧光（第一单线态回到基态时发出）。<\/li>\n<\/ul>\n<h3>第14组 · 光反应与暗反应<\/h3>\n<p><strong>5. 光反应 vs 暗反应<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th><\/th><th>光反应<\/th><th>暗反应（碳同化）<\/th><\/tr><\/thead><tbody><tr><td>场所<\/td><td>类囊体膜<\/td><td>叶绿体基质<\/td><\/tr><tr><td>条件<\/td><td>需要光<\/td><td>不需要光（需ATP和NADPH）<\/td><\/tr><tr><td>产物<\/td><td>ATP + NADPH + O₂<\/td><td>碳水化合物<\/td><\/tr><tr><td>过程<\/td><td>原初反应→电子传递→光合磷酸化<\/td><td>羧化→还原→再生<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>6. 同化力<\/strong><\/p>\n<ul>\n<li>光反应产物 <strong>ATP + NADPH<\/strong>，用于暗反应中CO₂的同化。<\/li>\n<\/ul>\n<p><strong>7. C3途径（Calvin循环）三个阶段<\/strong><\/p>\n<ul>\n<li>①羧化阶段：CO₂ + RuBP → 2PGA，关键酶<strong>Rubisco<\/strong>。<\/li>\n<\/ul>\n<ul>\n<li>②还原阶段：PGA → G3P，需要<strong>ATP和NADPH<\/strong>。<\/li>\n<\/ul>\n<ul>\n<li>③再生阶段：G3P → RuBP，需要<strong>ATP<\/strong>。<\/li>\n<\/ul>\n<h3>第15组 · C4途径与光呼吸<\/h3>\n<p><strong>8. C4途径的关键特征<\/strong><\/p>\n<ul>\n<li>CO₂最初受体：<strong>PEP<\/strong>（不是RuBP）。<\/li>\n<\/ul>\n<ul>\n<li>最初产物：<strong>OAA<\/strong>（草酰乙酸，四碳化合物）。<\/li>\n<\/ul>\n<ul>\n<li>关键酶：<strong>PEP羧化酶<\/strong>（对CO₂亲和力极高）。<\/li>\n<\/ul>\n<ul>\n<li>场所：<strong>叶肉细胞<\/strong> + <strong>维管束鞘细胞<\/strong>（\"花环形\"结构）。<\/li>\n<\/ul>\n<ul>\n<li><strong>CO₂泵效应<\/strong>：C4途径将CO₂从叶肉细胞\"泵\"入鞘细胞，提高鞘细胞CO₂浓度，抑制光呼吸。<\/li>\n<\/ul>\n<p><strong>9. C4比C3光合效率高的三大原因<\/strong><\/p>\n<ul>\n<li>①PEP羧化酶对CO₂<strong>亲和力<\/strong>远高于Rubisco。<\/li>\n<\/ul>\n<ul>\n<li>②<strong>CO₂泵<\/strong>效应：提高鞘细胞CO₂/O₂比值，抑制<strong>光呼吸<\/strong>。<\/li>\n<\/ul>\n<ul>\n<li>③光合产物<strong>及时运走<\/strong>，减少反馈抑制。<\/li>\n<\/ul>\n<p><strong>10. 光呼吸<\/strong><\/p>\n<ul>\n<li>定义：绿色细胞在<strong>光照<\/strong>下吸收<strong>O₂<\/strong>、释放<strong>CO₂<\/strong>的过程。<\/li>\n<\/ul>\n<ul>\n<li>场所：<strong>叶绿体<\/strong>、<strong>过氧化物体<\/strong>、<strong>线粒体<\/strong>三个细胞器协同完成。<\/li>\n<\/ul>\n<ul>\n<li>底物：<strong>乙醇酸<\/strong>。<\/li>\n<\/ul>\n<ul>\n<li>生理意义：<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">①回收碳素（回收乙醇酸的75%碳）。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">②保护光合机构（强光下消耗同化力，降低光抑制）。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">③维持C3途径运转（CO₂浓度低时）。<\/li>\n<\/ul>\n<h3>第16组 · 影响光合作用的因素<\/h3>\n<p><strong>11. 光补偿点 vs 光饱和点<\/strong><\/p>\n<ul>\n<li>光补偿点：光合吸收CO₂ = 呼吸释放CO₂时的光照强度（阴生植物 &lt; 阳生植物）。<\/li>\n<\/ul>\n<ul>\n<li>光饱和点：光合速率不再随光强增加而增加时的光照强度（C4植物 &gt; C3植物）。<\/li>\n<\/ul>\n<p><strong>12. CO₂补偿点<\/strong><\/p>\n<ul>\n<li>当光合吸收的CO₂量与呼吸释放的CO₂量相等时，外界的CO₂浓度。<\/li>\n<\/ul>\n<p><strong>13. 光合\"午休\"原因<\/strong><\/p>\n<ul>\n<li>①气孔关闭（蒸腾失水&gt;吸水）。<\/li>\n<\/ul>\n<ul>\n<li>②CO₂供应不足。<\/li>\n<\/ul>\n<ul>\n<li>③光呼吸增强（高温低CO₂）。<\/li>\n<\/ul>\n<ul>\n<li>④光抑制（强光破坏PSII）。<\/li>\n<\/ul>\n<h3>第17组 · 光能利用率<\/h3>\n<p><strong>14. 光能利用率低的原因<\/strong><\/p>\n<ul>\n<li>①漏光损失 ②光饱和浪费 ③作物光合潜能低 ④气候条件不适宜 ⑤栽培条件不适宜。<\/li>\n<\/ul>\n<p><strong>15. 提高光能利用率的途径<\/strong><\/p>\n<ul>\n<li>①增加光合面积（合理密植、改变株型）。<\/li>\n<\/ul>\n<ul>\n<li>②延长光合时间（提高复种指数、补充人工光照）。<\/li>\n<\/ul>\n<ul>\n<li>③提高净同化率（增施CO₂、选择高光效品种、合理施肥）。<\/li>\n<\/ul>","plain":"    第13组 · 光合作用概述与色素\n\n  1. 光合作用定义  \n\n    绿色植物吸收太阳光能，同化CO₂和H₂O，制造有机物并释放O₂的过程。\n\n  2. 光合作用的意义  \n\n    ①将无机物转变成有机物（绿色工厂）。\n\n    ②蓄积太阳能（能量转换站）。\n\n    ③净化环境，维持大气O₂和CO₂平衡。\n\n  3. 光合色素  \n\n  色素   吸收光谱   功能  \n  ---   ---   ---  \n  叶绿素a   红光、蓝紫光   收集光能、光能转换（少数特殊状态）  \n  叶绿素b   蓝紫光、红光   收集光能  \n  类胡萝卜素   蓝紫光   收集光能、保护叶绿素  \n\n  4. 荧光现象  \n\n    叶绿素溶液照光后会发射出暗红色荧光（第一单线态回到基态时发出）。\n\n    第14组 · 光反应与暗反应\n\n  5. 光反应 vs 暗反应  \n\n     光反应   暗反应（碳同化）  \n  ---   ---   ---  \n  场所   类囊体膜   叶绿体基质  \n  条件   需要光   不需要光（需ATP和NADPH）  \n  产物   ATP + NADPH + O₂   碳水化合物  \n  过程   原初反应→电子传递→光合磷酸化   羧化→还原→再生  \n\n  6. 同化力  \n\n    光反应产物   ATP + NADPH  ，用于暗反应中CO₂的同化。\n\n  7. C3途径（Calvin循环）三个阶段  \n\n    ①羧化阶段：CO₂ + RuBP → 2PGA，关键酶  Rubisco  。\n\n    ②还原阶段：PGA → G3P，需要  ATP和NADPH  。\n\n    ③再生阶段：G3P → RuBP，需要  ATP  。\n\n    第15组 · C4途径与光呼吸\n\n  8. C4途径的关键特征  \n\n    CO₂最初受体：  PEP  （不是RuBP）。\n\n    最初产物：  OAA  （草酰乙酸，四碳化合物）。\n\n    关键酶：  PEP羧化酶  （对CO₂亲和力极高）。\n\n    场所：  叶肉细胞   +   维管束鞘细胞  （\"花环形\"结构）。\n\n      CO₂泵效应  ：C4途径将CO₂从叶肉细胞\"泵\"入鞘细胞，提高鞘细胞CO₂浓度，抑制光呼吸。\n\n  9. C4比C3光合效率高的三大原因  \n\n    ①PEP羧化酶对CO₂  亲和力  远高于Rubisco。\n\n    ②  CO₂泵  效应：提高鞘细胞CO₂/O₂比值，抑制  光呼吸  。\n\n    ③光合产物  及时运走  ，减少反馈抑制。\n\n  10. 光呼吸  \n\n    定义：绿色细胞在  光照  下吸收  O₂  、释放  CO₂  的过程。\n\n    场所：  叶绿体  、  过氧化物体  、  线粒体  三个细胞器协同完成。\n\n    底物：  乙醇酸  。\n\n    生理意义：\n\n        ①回收碳素（回收乙醇酸的75%碳）。\n\n        ②保护光合机构（强光下消耗同化力，降低光抑制）。\n\n        ③维持C3途径运转（CO₂浓度低时）。\n\n    第16组 · 影响光合作用的因素\n\n  11. 光补偿点 vs 光饱和点  \n\n    光补偿点：光合吸收CO₂ = 呼吸释放CO₂时的光照强度（阴生植物 < 阳生植物）。\n\n    光饱和点：光合速率不再随光强增加而增加时的光照强度（C4植物 > C3植物）。\n\n  12. CO₂补偿点  \n\n    当光合吸收的CO₂量与呼吸释放的CO₂量相等时，外界的CO₂浓度。\n\n  13. 光合\"午休\"原因  \n\n    ①气孔关闭（蒸腾失水>吸水）。\n\n    ②CO₂供应不足。\n\n    ③光呼吸增强（高温低CO₂）。\n\n    ④光抑制（强光破坏PSII）。\n\n    第17组 · 光能利用率\n\n  14. 光能利用率低的原因  \n\n    ①漏光损失 ②光饱和浪费 ③作物光合潜能低 ④气候条件不适宜 ⑤栽培条件不适宜。\n\n  15. 提高光能利用率的途径  \n\n    ①增加光合面积（合理密植、改变株型）。\n\n    ②延长光合时间（提高复种指数、补充人工光照）。\n\n    ③提高净同化率（增施CO₂、选择高光效品种、合理施肥）。","note":null},{"id":"plant-physiology-4","subject":"植物生理学","number":4,"title":"呼吸作用","unit":"章","minutes":6,"html":"<h3>第10组 · 呼吸类型与生理意义<\/h3>\n<p><strong>1. 有氧呼吸 vs 无氧呼吸<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>反应式<\/th><th>能量<\/th><\/tr><\/thead><tbody><tr><td>有氧呼吸<\/td><td>C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O<\/td><td>2870 kJ<\/td><\/tr><tr><td>无氧呼吸<\/td><td>C₆H₁₂O₆ → 2C₂H₅OH + 2CO₂<\/td><td>100 kJ<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>2. 生理意义（3条）<\/strong><\/p>\n<ul>\n<li>①<strong>能量代谢<\/strong>：提供生命活动大部分能量。<\/li>\n<\/ul>\n<ul>\n<li>②<strong>物质代谢<\/strong>：中间产物是蛋白质/脂肪/核酸合成原料。<\/li>\n<\/ul>\n<ul>\n<li>③<strong>防卫作用<\/strong>：愈伤组织形成、杀菌物质产生、病原菌毒素分解。<\/li>\n<\/ul>\n<h3>第11组 · 呼吸代谢多样性<\/h3>\n<p><strong>3. EMP vs TCA vs PPP<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>途径<\/th><th>场所<\/th><th>主要功能<\/th><\/tr><\/thead><tbody><tr><td>EMP（糖酵解）<\/td><td>细胞质<\/td><td>有氧/无氧共同阶段，葡萄糖→丙酮酸<\/td><\/tr><tr><td>TCA（三羧酸循环）<\/td><td>线粒体基质<\/td><td>有氧呼吸主要产能阶段，CO₂主要来源<\/td><\/tr><tr><td>PPP（磷酸戊糖途径）<\/td><td>细胞质<\/td><td>产生NADPH + 合成核酸/芳香族氨基酸原料<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>4. PPP途径的生理意义（简答）<\/strong><\/p>\n<ul>\n<li>①生物合成原料：核糖-5-磷酸是核苷酸合成的原料。<\/li>\n<\/ul>\n<ul>\n<li>②提供NADPH：脂肪酸合成所必需的还原力。<\/li>\n<\/ul>\n<ul>\n<li>③抗逆/抗病作用：植物受逆境胁迫或感病时，PPP途径明显增强。<\/li>\n<\/ul>\n<p><strong>5. 呼吸链与氧化磷酸化<\/strong><\/p>\n<ul>\n<li>呼吸链：NADH → FMN → UQ → Cyt → O₂。<\/li>\n<\/ul>\n<ul>\n<li>P/O比：NADH = 3，FADH₂ = 2。<\/li>\n<\/ul>\n<h3>第12组 · 呼吸商与呼吸跃变<\/h3>\n<p><strong>6. 呼吸商（RQ）<\/strong><\/p>\n<ul>\n<li>RQ = 释放CO₂量 / 吸收O₂量。<\/li>\n<\/ul>\n<ul>\n<li>底物为葡萄糖：RQ = 1；脂肪/蛋白质：RQ &lt; 1；有机酸：RQ &gt; 1。<\/li>\n<\/ul>\n<p><strong>7. 呼吸跃变<\/strong><\/p>\n<ul>\n<li>定义：某些果实成熟时呼吸速率突然升高又下降的现象。<strong>乙烯<\/strong>是诱发呼吸跃变的激素。<\/li>\n<\/ul>\n<ul>\n<li>跃变型果实：苹果、香蕉、番茄、鳄梨。<\/li>\n<\/ul>\n<ul>\n<li>非跃变型：柑橘、葡萄、草莓、菠萝。<\/li>\n<\/ul>\n<p><strong>8. 长时间无氧呼吸的伤害（3条）<\/strong><\/p>\n<ul>\n<li>①<strong>能量浪费<\/strong>：每分子葡萄糖仅产2ATP，有机物消耗过快。<\/li>\n<\/ul>\n<ul>\n<li>②<strong>有毒物积累<\/strong>：酒精（或乳酸）使蛋白质变性，细胞中毒。<\/li>\n<\/ul>\n<ul>\n<li>③<strong>中间产物不足<\/strong>：不能为蛋白质/脂肪/核酸合成提供足够原料。<\/li>\n<\/ul>\n<h3>第13组 · 影响呼吸作用的因素<\/h3>\n<p><strong>9. 温度<\/strong><\/p>\n<ul>\n<li>呼吸作用最适温度：25~35℃。<\/li>\n<\/ul>\n<ul>\n<li>最高温度：35~45℃。<\/li>\n<\/ul>\n<ul>\n<li>最低温度：依植物种类不同而异。<\/li>\n<\/ul>\n<p><strong>10. 氧气浓度<\/strong><\/p>\n<ul>\n<li>无氧呼吸熄灭点：无氧呼吸停止时环境中O₂的浓度。<\/li>\n<\/ul>\n<ul>\n<li>氧饱和点：O₂浓度升高而呼吸不再增强时的O₂浓度。<\/li>\n<\/ul>\n<p><strong>11. 呼吸作用与农业生产<\/strong><\/p>\n<ul>\n<li>种子贮藏：安全含水量（水稻14%，小麦大豆12%，棉9~10%）。<\/li>\n<\/ul>\n<ul>\n<li>果蔬贮藏：低温、低O₂、高CO₂抑制呼吸跃变。<\/li>\n<\/ul>\n<ul>\n<li>作物栽培：中耕松土、排水晒田等调节呼吸。<\/li>\n<\/ul>","plain":"    第10组 · 呼吸类型与生理意义\n\n  1. 有氧呼吸 vs 无氧呼吸  \n\n  类型   反应式   能量  \n  ---   ---   ---  \n  有氧呼吸   C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O   2870 kJ  \n  无氧呼吸   C₆H₁₂O₆ → 2C₂H₅OH + 2CO₂   100 kJ  \n\n  2. 生理意义（3条）  \n\n    ①  能量代谢  ：提供生命活动大部分能量。\n\n    ②  物质代谢  ：中间产物是蛋白质/脂肪/核酸合成原料。\n\n    ③  防卫作用  ：愈伤组织形成、杀菌物质产生、病原菌毒素分解。\n\n    第11组 · 呼吸代谢多样性\n\n  3. EMP vs TCA vs PPP  \n\n  途径   场所   主要功能  \n  ---   ---   ---  \n  EMP（糖酵解）   细胞质   有氧/无氧共同阶段，葡萄糖→丙酮酸  \n  TCA（三羧酸循环）   线粒体基质   有氧呼吸主要产能阶段，CO₂主要来源  \n  PPP（磷酸戊糖途径）   细胞质   产生NADPH + 合成核酸/芳香族氨基酸原料  \n\n  4. PPP途径的生理意义（简答）  \n\n    ①生物合成原料：核糖-5-磷酸是核苷酸合成的原料。\n\n    ②提供NADPH：脂肪酸合成所必需的还原力。\n\n    ③抗逆/抗病作用：植物受逆境胁迫或感病时，PPP途径明显增强。\n\n  5. 呼吸链与氧化磷酸化  \n\n    呼吸链：NADH → FMN → UQ → Cyt → O₂。\n\n    P/O比：NADH = 3，FADH₂ = 2。\n\n    第12组 · 呼吸商与呼吸跃变\n\n  6. 呼吸商（RQ）  \n\n    RQ = 释放CO₂量 / 吸收O₂量。\n\n    底物为葡萄糖：RQ = 1；脂肪/蛋白质：RQ < 1；有机酸：RQ > 1。\n\n  7. 呼吸跃变  \n\n    定义：某些果实成熟时呼吸速率突然升高又下降的现象。  乙烯  是诱发呼吸跃变的激素。\n\n    跃变型果实：苹果、香蕉、番茄、鳄梨。\n\n    非跃变型：柑橘、葡萄、草莓、菠萝。\n\n  8. 长时间无氧呼吸的伤害（3条）  \n\n    ①  能量浪费  ：每分子葡萄糖仅产2ATP，有机物消耗过快。\n\n    ②  有毒物积累  ：酒精（或乳酸）使蛋白质变性，细胞中毒。\n\n    ③  中间产物不足  ：不能为蛋白质/脂肪/核酸合成提供足够原料。\n\n    第13组 · 影响呼吸作用的因素\n\n  9. 温度  \n\n    呼吸作用最适温度：25~35℃。\n\n    最高温度：35~45℃。\n\n    最低温度：依植物种类不同而异。\n\n  10. 氧气浓度  \n\n    无氧呼吸熄灭点：无氧呼吸停止时环境中O₂的浓度。\n\n    氧饱和点：O₂浓度升高而呼吸不再增强时的O₂浓度。\n\n  11. 呼吸作用与农业生产  \n\n    种子贮藏：安全含水量（水稻14%，小麦大豆12%，棉9~10%）。\n\n    果蔬贮藏：低温、低O₂、高CO₂抑制呼吸跃变。\n\n    作物栽培：中耕松土、排水晒田等调节呼吸。","note":"P/O比按经典教材常写NADH=3、FADH₂=2；部分新版资料采用2.5和1.5。答题时以指定教材为准。"},{"id":"plant-physiology-5","subject":"植物生理学","number":5,"title":"同化物运输与分配","unit":"章","minutes":5,"html":"<h3>第14组 · 运输途径与形式<\/h3>\n<p><strong>1. 有机物运输<\/strong><\/p>\n<ul>\n<li>长距离运输通道：<strong>韧皮部（筛管）<\/strong>。<\/li>\n<\/ul>\n<ul>\n<li>主要运输形式：<strong>蔗糖<\/strong>（占筛管汁液干重90%以上）。<\/li>\n<\/ul>\n<ul>\n<li>运输方向：<strong>双向运输<\/strong>（向上供给生长点和果实，向下供给根系和贮藏器官）。<\/li>\n<\/ul>\n<p><strong>2. 短距离运输<\/strong><\/p>\n<ul>\n<li>质外体途径：细胞壁、细胞间隙、导管。<\/li>\n<\/ul>\n<ul>\n<li>共质体途径：胞间连丝。<\/li>\n<\/ul>\n<h3>第15组 · 压力流动学说<\/h3>\n<p><strong>3. 压力流动学说（论述原题）<\/strong><\/p>\n<ul>\n<li>核心观点：筛管中同化物以<strong>集流<\/strong>方式运输，动力是<strong>源和库之间的压力势差<\/strong>。<\/li>\n<\/ul>\n<ul>\n<li>维持条件：<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">源端（叶片）同化物<strong>装载<\/strong> → 筛管水势<strong>降低<\/strong> → 水分进入 → <strong>高压<\/strong>。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">库端（根/果实）同化物<strong>卸出<\/strong> → 筛管水势<strong>升高<\/strong> → 水分流出 → <strong>低压<\/strong>。<\/li>\n<\/ul>\n<ul>\n<li>两端压力差驱动液流从源向库流动。<\/li>\n<\/ul>\n<h3>第16组 · 源与库<\/h3>\n<p><strong>4. 代谢源 vs 代谢库<\/strong><\/p>\n<ul>\n<li>代谢源：<strong>制造<\/strong>并<strong>输出<\/strong>同化物的器官（如<strong>成熟叶片<\/strong>）。<\/li>\n<\/ul>\n<ul>\n<li>代谢库：<strong>接受<\/strong>同化物用于生长、消耗或贮藏的器官（如<strong>幼叶、根尖、果实、种子<\/strong>）。<\/li>\n<\/ul>\n<ul>\n<li>源库关系是<strong>相对<\/strong>的（同一器官不同时期可互为源库）。<\/li>\n<\/ul>\n<p><strong>5. 同化物分配三大规律（简答高频）<\/strong><\/p>\n<ul>\n<li>①<strong>优先供应生长中心<\/strong>：优先运往当时生长最旺盛的器官。<\/li>\n<\/ul>\n<ul>\n<li>②<strong>就近供应<\/strong>：源叶优先供应距离最近的库。<\/li>\n<\/ul>\n<ul>\n<li>③<strong>同侧运输<\/strong>：同侧叶片制造的优先供应同侧器官。<\/li>\n<\/ul>\n<ul>\n<li>补充：已分配的同化物可以<strong>再分配与再利用<\/strong>（如衰老叶片中的N/P可转移到幼嫩器官）。<\/li>\n<\/ul>\n<p><strong>6. 比集运量（名词解释）<\/strong><\/p>\n<ul>\n<li>定义：单位时间通过单位<strong>韧皮部<\/strong>横截面积的<strong>干物质<\/strong>质量。<\/li>\n<\/ul>\n<ul>\n<li>单位：g/(m²·h)。<\/li>\n<\/ul>","plain":"    第14组 · 运输途径与形式\n\n  1. 有机物运输  \n\n    长距离运输通道：  韧皮部（筛管）  。\n\n    主要运输形式：  蔗糖  （占筛管汁液干重90%以上）。\n\n    运输方向：  双向运输  （向上供给生长点和果实，向下供给根系和贮藏器官）。\n\n  2. 短距离运输  \n\n    质外体途径：细胞壁、细胞间隙、导管。\n\n    共质体途径：胞间连丝。\n\n    第15组 · 压力流动学说\n\n  3. 压力流动学说（论述原题）  \n\n    核心观点：筛管中同化物以  集流  方式运输，动力是  源和库之间的压力势差  。\n\n    维持条件：\n\n        源端（叶片）同化物  装载   → 筛管水势  降低   → 水分进入 →   高压  。\n\n        库端（根/果实）同化物  卸出   → 筛管水势  升高   → 水分流出 →   低压  。\n\n    两端压力差驱动液流从源向库流动。\n\n    第16组 · 源与库\n\n  4. 代谢源 vs 代谢库  \n\n    代谢源：  制造  并  输出  同化物的器官（如  成熟叶片  ）。\n\n    代谢库：  接受  同化物用于生长、消耗或贮藏的器官（如  幼叶、根尖、果实、种子  ）。\n\n    源库关系是  相对  的（同一器官不同时期可互为源库）。\n\n  5. 同化物分配三大规律（简答高频）  \n\n    ①  优先供应生长中心  ：优先运往当时生长最旺盛的器官。\n\n    ②  就近供应  ：源叶优先供应距离最近的库。\n\n    ③  同侧运输  ：同侧叶片制造的优先供应同侧器官。\n\n    补充：已分配的同化物可以  再分配与再利用  （如衰老叶片中的N/P可转移到幼嫩器官）。\n\n  6. 比集运量（名词解释）  \n\n    定义：单位时间通过单位  韧皮部  横截面积的  干物质  质量。\n\n    单位：g/(m²·h)。","note":null},{"id":"plant-physiology-6","subject":"植物生理学","number":6,"title":"植物生长物质","unit":"章","minutes":7,"html":"<h3>第7组 · 五大类激素概况<\/h3>\n<p><strong>1. 植物激素 vs 植物生长调节剂<\/strong><\/p>\n<ul>\n<li>植物激素：植物自身合成的，能从合成部位运输到作用部位，在极低浓度下产生显著生理效应的微量有机物。特点：内生性、可移动性、微量高效。<\/li>\n<\/ul>\n<ul>\n<li>植物生长调节剂：人工合成的，具有植物激素活性的化合物。<\/li>\n<\/ul>\n<p><strong>2. 五大类激素<\/strong><\/p>\n<ul>\n<li>生长素（IAA）、赤霉素（GA）、细胞分裂素（CTK）、脱落酸（ABA）、乙烯（ETH）。<\/li>\n<\/ul>\n<h3>第8组 · 生长素（IAA）<\/h3>\n<p><strong>3. 生长素的核心考点<\/strong><\/p>\n<ul>\n<li>合成部位：叶原基、嫩叶、发育中的种子（Zn是合成必需元素）。<\/li>\n<\/ul>\n<ul>\n<li>运输方式：极性运输（形态学上端→下端，TIBA能抑制）。<\/li>\n<\/ul>\n<ul>\n<li>双重作用：低浓度促进，高浓度抑制；敏感度：根 &gt; 芽 &gt; 茎。<\/li>\n<\/ul>\n<ul>\n<li>生理作用：<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">①促进伸长生长。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">②促进插枝生根（生产上用IBA/NAA）。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">③维持顶端优势。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">④促进单性结实。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">⑤促进雌花分化。<\/li>\n<\/ul>\n<h3>第9组 · 赤霉素（GA）与细胞分裂素（CTK）<\/h3>\n<p><strong>4. 赤霉素（GA）<\/strong><\/p>\n<ul>\n<li>合成前体：甲瓦龙酸（与ABA共享）。<\/li>\n<\/ul>\n<ul>\n<li>生理作用：<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">①促进茎的伸长生长。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">②打破休眠（诱导α-淀粉酶合成）。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">③代替低温促进抽苔开花。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">④促进雄花分化。<\/li>\n<\/ul>\n<p><strong>5. 细胞分裂素（CTK）<\/strong><\/p>\n<ul>\n<li>合成部位：根尖（主要）。<\/li>\n<\/ul>\n<ul>\n<li>生理作用：<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">①促进细胞分裂。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">②促进芽分化（CTK/IAA比值高→芽；低→根）。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">③打破顶端优势。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">④延缓叶片衰老。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">⑤促进气孔开放。<\/li>\n<\/ul>\n<h3>第10组 · 脱落酸（ABA）与乙烯（ETH）<\/h3>\n<p><strong>6. 脱落酸（ABA）<\/strong><\/p>\n<ul>\n<li>合成前体：甲瓦龙酸（与GA共享）。<\/li>\n<\/ul>\n<ul>\n<li>生理作用：<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">①促进休眠。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">②促进气孔关闭（干旱时大量合成）。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">③抑制生长。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">④提高抗逆性。<\/li>\n<\/ul>\n<p><strong>7. 乙烯（ETH）<\/strong><\/p>\n<ul>\n<li>合成前体：蛋氨酸 → ACC → 乙烯。<\/li>\n<\/ul>\n<ul>\n<li>三重反应：①抑制茎的伸长 ②促进茎的加粗 ③横向生长。<\/li>\n<\/ul>\n<ul>\n<li>生理作用：<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">①催熟果实。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">②促进脱落。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">③促进雌花分化。<\/li>\n<\/ul>\n<p><strong>8. 激素间相互作用<\/strong><\/p>\n<ul>\n<li>协同：IAA+GA、IAA+CTK。<\/li>\n<\/ul>\n<ul>\n<li>拮抗：GA vs ABA、IAA vs ETH。<\/li>\n<\/ul>","plain":"    第7组 · 五大类激素概况\n\n  1. 植物激素 vs 植物生长调节剂  \n\n    植物激素：植物自身合成的，能从合成部位运输到作用部位，在极低浓度下产生显著生理效应的微量有机物。特点：内生性、可移动性、微量高效。\n\n    植物生长调节剂：人工合成的，具有植物激素活性的化合物。\n\n  2. 五大类激素  \n\n    生长素（IAA）、赤霉素（GA）、细胞分裂素（CTK）、脱落酸（ABA）、乙烯（ETH）。\n\n    第8组 · 生长素（IAA）\n\n  3. 生长素的核心考点  \n\n    合成部位：叶原基、嫩叶、发育中的种子（Zn是合成必需元素）。\n\n    运输方式：极性运输（形态学上端→下端，TIBA能抑制）。\n\n    双重作用：低浓度促进，高浓度抑制；敏感度：根 > 芽 > 茎。\n\n    生理作用：\n\n        ①促进伸长生长。\n\n        ②促进插枝生根（生产上用IBA/NAA）。\n\n        ③维持顶端优势。\n\n        ④促进单性结实。\n\n        ⑤促进雌花分化。\n\n    第9组 · 赤霉素（GA）与细胞分裂素（CTK）\n\n  4. 赤霉素（GA）  \n\n    合成前体：甲瓦龙酸（与ABA共享）。\n\n    生理作用：\n\n        ①促进茎的伸长生长。\n\n        ②打破休眠（诱导α-淀粉酶合成）。\n\n        ③代替低温促进抽苔开花。\n\n        ④促进雄花分化。\n\n  5. 细胞分裂素（CTK）  \n\n    合成部位：根尖（主要）。\n\n    生理作用：\n\n        ①促进细胞分裂。\n\n        ②促进芽分化（CTK/IAA比值高→芽；低→根）。\n\n        ③打破顶端优势。\n\n        ④延缓叶片衰老。\n\n        ⑤促进气孔开放。\n\n    第10组 · 脱落酸（ABA）与乙烯（ETH）\n\n  6. 脱落酸（ABA）  \n\n    合成前体：甲瓦龙酸（与GA共享）。\n\n    生理作用：\n\n        ①促进休眠。\n\n        ②促进气孔关闭（干旱时大量合成）。\n\n        ③抑制生长。\n\n        ④提高抗逆性。\n\n  7. 乙烯（ETH）  \n\n    合成前体：蛋氨酸 → ACC → 乙烯。\n\n    三重反应：①抑制茎的伸长 ②促进茎的加粗 ③横向生长。\n\n    生理作用：\n\n        ①催熟果实。\n\n        ②促进脱落。\n\n        ③促进雌花分化。\n\n  8. 激素间相互作用  \n\n    协同：IAA+GA、IAA+CTK。\n\n    拮抗：GA vs ABA、IAA vs ETH。","note":"新版植物生理教材通常将GA前体追溯到GGDP/MEP途径，ABA则由类胡萝卜素氧化裂解形成；不要简单写成二者共享甲瓦龙酸。"},{"id":"plant-physiology-7","subject":"植物生理学","number":7,"title":"生长生理","unit":"章","minutes":6,"html":"<h3>第11组 · 种子生理<\/h3>\n<p><strong>1. 种子休眠的三大原因<\/strong><\/p>\n<ul>\n<li>①种皮限制（种皮坚硬/不透水/不透气，阻碍胚突破）。<\/li>\n<\/ul>\n<ul>\n<li>②胚未成熟（胚尚未完成形态发育）。<\/li>\n<\/ul>\n<ul>\n<li>③抑制物质存在（ABA、香豆素、HCN等抑制萌发）。<\/li>\n<\/ul>\n<p><strong>2. 破除休眠的常用方法<\/strong><\/p>\n<ul>\n<li>①机械破损（划破种皮）。<\/li>\n<\/ul>\n<ul>\n<li>②层积处理（低温高湿，促进后熟）。<\/li>\n<\/ul>\n<ul>\n<li>③GA处理（赤霉素打破休眠最有效）。<\/li>\n<\/ul>\n<ul>\n<li>④清水漂洗（洗去抑制物）。<\/li>\n<\/ul>\n<ul>\n<li>⑤光照处理（需光种子照光）。<\/li>\n<\/ul>\n<p><strong>3. 种子萌发的三个外界条件<\/strong><\/p>\n<ul>\n<li>①充足水分（软化种皮，激活酶，促进呼吸）。<\/li>\n<\/ul>\n<ul>\n<li>②适宜温度（酶活性所需，三基点：最低、最适、最高）。<\/li>\n<\/ul>\n<ul>\n<li>③足够氧气（有氧呼吸供能，油料种子需氧更多）。<\/li>\n<\/ul>\n<h3>第12组 · 生长大周期与相关性<\/h3>\n<p><strong>4. 生长大周期<\/strong><\/p>\n<ul>\n<li>植物或器官的生长速率呈慢-快-慢的规律，呈S型生长曲线。<\/li>\n<\/ul>\n<p><strong>5. 根冠比<\/strong><\/p>\n<ul>\n<li>定义：地下部分干重 / 地上部分干重。<\/li>\n<\/ul>\n<ul>\n<li>影响因素：<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">土壤干旱 → 根冠比增大（根往下找水）。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">光照强 → 根冠比增大（光合产物多输向根）。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">N肥过多 → 根冠比减小（地上徒长）。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">P/K充足 → 根冠比增大。<\/li>\n<\/ul>\n<ul>\n<li>生产应用：“蹲苗”——适当控水控氮，促进根系深扎。<\/li>\n<\/ul>\n<p><strong>6. 顶端优势<\/strong><\/p>\n<ul>\n<li>定义：顶芽生长占优势，抑制侧芽生长的现象。<\/li>\n<\/ul>\n<ul>\n<li>机理：顶芽产生的IAA极性向下运输，抑制侧芽生长；CTK可打破顶端优势。<\/li>\n<\/ul>\n<ul>\n<li>应用：树木修剪、果树整枝、棉花打顶。<\/li>\n<\/ul>\n<h3>第13组 · 光形态建成<\/h3>\n<p><strong>7. 光形态建成<\/strong><\/p>\n<ul>\n<li>定义：依赖光控制细胞分化、结构改变，最终影响组织和器官建成的过程（低能反应，与光合作用不同）。<\/li>\n<\/ul>\n<p><strong>8. 暗形态建成（黄化现象）<\/strong><\/p>\n<ul>\n<li>暗中生长的植物茎细长、叶片小而黄、顶端呈钩状。<\/li>\n<\/ul>\n<p><strong>9. 光敏色素<\/strong><\/p>\n<ul>\n<li>定义：植物体内感受红光-远红光可逆转换的光受体。<\/li>\n<\/ul>\n<ul>\n<li>两种形式：Pr（红光吸收型，生理无活性）、Pfr（远红光吸收型，生理有活性）。<\/li>\n<\/ul>\n<ul>\n<li>参与的生理过程：种子萌发、去黄化、成花诱导（光周期）、茎伸长抑制等。<\/li>\n<\/ul>","plain":"    第11组 · 种子生理\n\n  1. 种子休眠的三大原因  \n\n    ①种皮限制（种皮坚硬/不透水/不透气，阻碍胚突破）。\n\n    ②胚未成熟（胚尚未完成形态发育）。\n\n    ③抑制物质存在（ABA、香豆素、HCN等抑制萌发）。\n\n  2. 破除休眠的常用方法  \n\n    ①机械破损（划破种皮）。\n\n    ②层积处理（低温高湿，促进后熟）。\n\n    ③GA处理（赤霉素打破休眠最有效）。\n\n    ④清水漂洗（洗去抑制物）。\n\n    ⑤光照处理（需光种子照光）。\n\n  3. 种子萌发的三个外界条件  \n\n    ①充足水分（软化种皮，激活酶，促进呼吸）。\n\n    ②适宜温度（酶活性所需，三基点：最低、最适、最高）。\n\n    ③足够氧气（有氧呼吸供能，油料种子需氧更多）。\n\n    第12组 · 生长大周期与相关性\n\n  4. 生长大周期  \n\n    植物或器官的生长速率呈慢-快-慢的规律，呈S型生长曲线。\n\n  5. 根冠比  \n\n    定义：地下部分干重 / 地上部分干重。\n\n    影响因素：\n\n        土壤干旱 → 根冠比增大（根往下找水）。\n\n        光照强 → 根冠比增大（光合产物多输向根）。\n\n        N肥过多 → 根冠比减小（地上徒长）。\n\n        P/K充足 → 根冠比增大。\n\n    生产应用：“蹲苗”——适当控水控氮，促进根系深扎。\n\n  6. 顶端优势  \n\n    定义：顶芽生长占优势，抑制侧芽生长的现象。\n\n    机理：顶芽产生的IAA极性向下运输，抑制侧芽生长；CTK可打破顶端优势。\n\n    应用：树木修剪、果树整枝、棉花打顶。\n\n    第13组 · 光形态建成\n\n  7. 光形态建成  \n\n    定义：依赖光控制细胞分化、结构改变，最终影响组织和器官建成的过程（低能反应，与光合作用不同）。\n\n  8. 暗形态建成（黄化现象）  \n\n    暗中生长的植物茎细长、叶片小而黄、顶端呈钩状。\n\n  9. 光敏色素  \n\n    定义：植物体内感受红光-远红光可逆转换的光受体。\n\n    两种形式：Pr（红光吸收型，生理无活性）、Pfr（远红光吸收型，生理有活性）。\n\n    参与的生理过程：种子萌发、去黄化、成花诱导（光周期）、茎伸长抑制等。","note":null},{"id":"plant-physiology-8","subject":"植物生理学","number":8,"title":"生殖生理·春化与光周期","unit":"章","minutes":6,"html":"<h3>第7组 · 春化作用<\/h3>\n<p><strong>1. 春化作用（名词解释）<\/strong><\/p>\n<ul>\n<li>定义：低温促进植物开花的作用。<\/li>\n<\/ul>\n<ul>\n<li>感受部位：茎尖生长点（分生组织）。<\/li>\n<\/ul>\n<ul>\n<li>春化条件：低温 + 水分 + 氧气 + 呼吸底物。<\/li>\n<\/ul>\n<ul>\n<li>脱春化：春化过程中遇高温（25~40℃）可解除。<\/li>\n<\/ul>\n<p><strong>2. 春化作用的生理生化变化<\/strong><\/p>\n<ul>\n<li>呼吸速率增大。<\/li>\n<\/ul>\n<ul>\n<li>核酸含量增加。<\/li>\n<\/ul>\n<ul>\n<li>可溶性蛋白含量增加。<\/li>\n<\/ul>\n<ul>\n<li>游离氨基酸（Pro）增加。<\/li>\n<\/ul>\n<ul>\n<li>赤霉素含量增加。<\/li>\n<\/ul>\n<h3>第8组 · 光周期现象<\/h3>\n<p><strong>3. 光周期定义与类型<\/strong><\/p>\n<ul>\n<li>定义：昼夜周期中光照与黑暗的相对长度。<\/li>\n<\/ul>\n<ul>\n<li>短日植物（SDP）：日照≤临界日长才开花（大豆、菊花、晚稻、苍耳）。<\/li>\n<\/ul>\n<ul>\n<li>长日植物（LDP）：日照≥临界日长才开花（小麦、天仙子、萝卜、莴苣）。<\/li>\n<\/ul>\n<ul>\n<li>日中性植物（DNP）：开花不受日照长度影响（番茄、黄瓜、月季）。<\/li>\n<\/ul>\n<p><strong>4. 光周期的感受部位<\/strong><\/p>\n<ul>\n<li>感受器官：叶片（成熟叶片）。<\/li>\n<\/ul>\n<ul>\n<li>验证实验：去叶试验——菊花叶片置于短日照，茎尖置于长日照，仍可开花。<\/li>\n<\/ul>\n<p><strong>5. 暗期比光期更重要<\/strong><\/p>\n<ul>\n<li>暗期长度决定开花类型（SDP需长暗期，LDP需短暗期）。<\/li>\n<\/ul>\n<ul>\n<li>暗期间断（红光中断暗期）：抑制SDP开花，促进LDP开花。<\/li>\n<\/ul>\n<h3>第9组 · 光周期应用<\/h3>\n<p><strong>6. 光周期理论在农业生产中的应用（4条）<\/strong><\/p>\n<ul>\n<li>①引种：短日植物南种北引→开花期延迟，宜引早熟种。<\/li>\n<\/ul>\n<ul>\n<li>②育种：加速世代繁育（海南岛冬季繁育短日植物）。<\/li>\n<\/ul>\n<ul>\n<li>③控制花期：菊花遮光处理→提前开花。<\/li>\n<\/ul>\n<ul>\n<li>④调节营养生长：甘蔗暗期光间断→抑制开花→提高蔗糖产量。<\/li>\n<\/ul>\n<p><strong>7. 引种记忆口诀<\/strong><\/p>\n<ul>\n<li>短日植物南种北引→选早熟；北种南引→选晚熟。<\/li>\n<\/ul>\n<ul>\n<li>长日植物相反。<\/li>\n<\/ul>\n<h3>第10组 · 花器官形成与受精<\/h3>\n<p><strong>8. 花器官发育的ABC模型<\/strong><\/p>\n<ul>\n<li>A决定萼片+花瓣。<\/li>\n<\/ul>\n<ul>\n<li>B决定花瓣+雄蕊。<\/li>\n<\/ul>\n<ul>\n<li>C决定雄蕊+心皮。<\/li>\n<\/ul>\n<ul>\n<li>A和C相互拮抗。<\/li>\n<\/ul>\n<p><strong>9. 双受精（名词解释）<\/strong><\/p>\n<ul>\n<li>一个精子 + 卵细胞（n）→ 合子（2n）→ 胚。<\/li>\n<\/ul>\n<ul>\n<li>另一个精子 + 两个极核（n+n）→ 初生胚乳核（3n）→ 胚乳。<\/li>\n<\/ul>\n<p><strong>10. 双受精的生物学意义（3条得分句）<\/strong><\/p>\n<ul>\n<li>①恢复染色体数目：精卵融合形成2n合子，恢复亲本染色体数，保证物种遗传稳定性。<\/li>\n<\/ul>\n<ul>\n<li>②遗传重组：父母本遗传物质重组，后代具双亲遗传性，增强生活力和适应性。<\/li>\n<\/ul>\n<ul>\n<li>③胚乳遗传基础：3n胚乳具双亲遗传特性，为胚发育提供更好营养。<\/li>\n<\/ul>","plain":"    第7组 · 春化作用\n\n  1. 春化作用（名词解释）  \n\n    定义：低温促进植物开花的作用。\n\n    感受部位：茎尖生长点（分生组织）。\n\n    春化条件：低温 + 水分 + 氧气 + 呼吸底物。\n\n    脱春化：春化过程中遇高温（25~40℃）可解除。\n\n  2. 春化作用的生理生化变化  \n\n    呼吸速率增大。\n\n    核酸含量增加。\n\n    可溶性蛋白含量增加。\n\n    游离氨基酸（Pro）增加。\n\n    赤霉素含量增加。\n\n    第8组 · 光周期现象\n\n  3. 光周期定义与类型  \n\n    定义：昼夜周期中光照与黑暗的相对长度。\n\n    短日植物（SDP）：日照≤临界日长才开花（大豆、菊花、晚稻、苍耳）。\n\n    长日植物（LDP）：日照≥临界日长才开花（小麦、天仙子、萝卜、莴苣）。\n\n    日中性植物（DNP）：开花不受日照长度影响（番茄、黄瓜、月季）。\n\n  4. 光周期的感受部位  \n\n    感受器官：叶片（成熟叶片）。\n\n    验证实验：去叶试验——菊花叶片置于短日照，茎尖置于长日照，仍可开花。\n\n  5. 暗期比光期更重要  \n\n    暗期长度决定开花类型（SDP需长暗期，LDP需短暗期）。\n\n    暗期间断（红光中断暗期）：抑制SDP开花，促进LDP开花。\n\n    第9组 · 光周期应用\n\n  6. 光周期理论在农业生产中的应用（4条）  \n\n    ①引种：短日植物南种北引→开花期延迟，宜引早熟种。\n\n    ②育种：加速世代繁育（海南岛冬季繁育短日植物）。\n\n    ③控制花期：菊花遮光处理→提前开花。\n\n    ④调节营养生长：甘蔗暗期光间断→抑制开花→提高蔗糖产量。\n\n  7. 引种记忆口诀  \n\n    短日植物南种北引→选早熟；北种南引→选晚熟。\n\n    长日植物相反。\n\n    第10组 · 花器官形成与受精\n\n  8. 花器官发育的ABC模型  \n\n    A决定萼片+花瓣。\n\n    B决定花瓣+雄蕊。\n\n    C决定雄蕊+心皮。\n\n    A和C相互拮抗。\n\n  9. 双受精（名词解释）  \n\n    一个精子 + 卵细胞（n）→ 合子（2n）→ 胚。\n\n    另一个精子 + 两个极核（n+n）→ 初生胚乳核（3n）→ 胚乳。\n\n  10. 双受精的生物学意义（3条得分句）  \n\n    ①恢复染色体数目：精卵融合形成2n合子，恢复亲本染色体数，保证物种遗传稳定性。\n\n    ②遗传重组：父母本遗传物质重组，后代具双亲遗传性，增强生活力和适应性。\n\n    ③胚乳遗传基础：3n胚乳具双亲遗传特性，为胚发育提供更好营养。","note":null},{"id":"plant-physiology-9","subject":"植物生理学","number":9,"title":"成熟与衰老生理","unit":"章","minutes":6,"html":"<h3>第11组 · 种子与果实成熟<\/h3>\n<p><strong>1. 种子成熟时的物质变化<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>物质<\/th><th>变化<\/th><th>特点<\/th><\/tr><\/thead><tbody><tr><td>糖类<\/td><td>可溶性糖 → 淀粉<\/td><td>淀粉种子（水稻、小麦）<\/td><\/tr><tr><td>蛋白质<\/td><td>非蛋白氮 → 蛋白质<\/td><td>豆科种子，先在荚中合成临时蛋白<\/td><\/tr><tr><td>脂肪<\/td><td>碳水化合物 → 脂肪<\/td><td>油料种子，酸价降低，碘价升高<\/td><\/tr><tr><td>植酸盐<\/td><td>增加<\/td><td>萌发时释放P供胚利用<\/td><\/tr><tr><td>含水量<\/td><td>下降<\/td><td>进入休眠状态<\/td><\/tr><tr><td>ABA<\/td><td>增加<\/td><td>促进休眠<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>2. 果实成熟时的六大变化<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>变化<\/th><th>原因<\/th><\/tr><\/thead><tbody><tr><td>变甜<\/td><td>淀粉 → 可溶性糖（葡萄糖、果糖、蔗糖）<\/td><\/tr><tr><td>变软<\/td><td>原果胶（不溶）→ 果胶 → 果胶酸（可溶），细胞壁解体<\/td><\/tr><tr><td>酸味减少<\/td><td>有机酸 → 糖、CO₂、H₂O，或被中和<\/td><\/tr><tr><td>涩味消失<\/td><td>单宁 → 氧化成无涩味物质，或凝结成不溶性单宁盐<\/td><\/tr><tr><td>香味产生<\/td><td>产生酯、醛、萜烯等挥发性物质<\/td><\/tr><tr><td>色泽变艳<\/td><td>叶绿素分解 → 类胡萝卜素（黄/橙）或花青素（红）显现<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>口诀<\/strong>：甜软酸涩香味艳<\/p>\n<p><strong>3. 呼吸跃变<\/strong><\/p>\n<ul>\n<li>定义：某些果实成熟时呼吸速率突然升高又下降的现象。<\/li>\n<\/ul>\n<ul>\n<li>激素：乙烯是诱发呼吸跃变的激素。<\/li>\n<\/ul>\n<ul>\n<li>跃变型果实：苹果、香蕉、番茄、鳄梨。<\/li>\n<\/ul>\n<ul>\n<li>非跃变型：柑橘、葡萄、草莓、菠萝。<\/li>\n<\/ul>\n<h3>第12组 · 衰老与脱落<\/h3>\n<p><strong>4. 衰老时的生理生化变化<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>变化<\/th><th>表现<\/th><\/tr><\/thead><tbody><tr><td>光合速率<\/td><td>下降（叶绿素分解，叶绿体解体）<\/td><\/tr><tr><td>蛋白质和核酸<\/td><td>含量下降（合成减弱，分解增强）<\/td><\/tr><tr><td>呼吸速率<\/td><td>先升后降（后期氧化磷酸化解偶联）<\/td><\/tr><tr><td>激素<\/td><td>促进生长的激素（IAA/GA/CTK）↓，促进衰老的激素（ABA/ETH/茉莉酸）↑<\/td><\/tr><tr><td>膜系统<\/td><td>透性增大，离子外渗<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>5. 衰老的两种主要假说<\/strong><\/p>\n<ul>\n<li>自由基假说：SOD活性下降，自由基积累 → 膜脂过氧化 → 膜损伤 → 衰老加速。<\/li>\n<\/ul>\n<ul>\n<li>激素调控假说：CTK/IAA/GA减少，ABA/ETH增加，蛋白水解酶活性上升。<\/li>\n<\/ul>\n<ul>\n<li>CTK能延缓衰老：延缓叶绿素和蛋白质降解，生产上用6-BA处理花卉保鲜。<\/li>\n<\/ul>\n<p><strong>6. 脱落与激素<\/strong><\/p>\n<ul>\n<li>离层：叶柄/果柄基部形成的分离细胞层，是脱落的直接原因。<\/li>\n<\/ul>\n<ul>\n<li>IAA：抑制脱落（离层远轴端IAA浓度 &gt; 近轴端时不脱落）。<\/li>\n<\/ul>\n<ul>\n<li>ABA：促进脱落（促进酶合成，抑制IAA运输）。<\/li>\n<\/ul>\n<ul>\n<li>ETH：促进脱落（促进纤维素酶和果胶酶合成）。<\/li>\n<\/ul>","plain":"    第11组 · 种子与果实成熟\n\n  1. 种子成熟时的物质变化  \n\n  物质   变化   特点  \n  ---   ---   ---  \n  糖类   可溶性糖 → 淀粉   淀粉种子（水稻、小麦）  \n  蛋白质   非蛋白氮 → 蛋白质   豆科种子，先在荚中合成临时蛋白  \n  脂肪   碳水化合物 → 脂肪   油料种子，酸价降低，碘价升高  \n  植酸盐   增加   萌发时释放P供胚利用  \n  含水量   下降   进入休眠状态  \n  ABA   增加   促进休眠  \n\n  2. 果实成熟时的六大变化  \n\n  变化   原因  \n  ---   ---  \n  变甜   淀粉 → 可溶性糖（葡萄糖、果糖、蔗糖）  \n  变软   原果胶（不溶）→ 果胶 → 果胶酸（可溶），细胞壁解体  \n  酸味减少   有机酸 → 糖、CO₂、H₂O，或被中和  \n  涩味消失   单宁 → 氧化成无涩味物质，或凝结成不溶性单宁盐  \n  香味产生   产生酯、醛、萜烯等挥发性物质  \n  色泽变艳   叶绿素分解 → 类胡萝卜素（黄/橙）或花青素（红）显现  \n\n  口诀  ：甜软酸涩香味艳\n\n  3. 呼吸跃变  \n\n    定义：某些果实成熟时呼吸速率突然升高又下降的现象。\n\n    激素：乙烯是诱发呼吸跃变的激素。\n\n    跃变型果实：苹果、香蕉、番茄、鳄梨。\n\n    非跃变型：柑橘、葡萄、草莓、菠萝。\n\n    第12组 · 衰老与脱落\n\n  4. 衰老时的生理生化变化  \n\n  变化   表现  \n  ---   ---  \n  光合速率   下降（叶绿素分解，叶绿体解体）  \n  蛋白质和核酸   含量下降（合成减弱，分解增强）  \n  呼吸速率   先升后降（后期氧化磷酸化解偶联）  \n  激素   促进生长的激素（IAA/GA/CTK）↓，促进衰老的激素（ABA/ETH/茉莉酸）↑  \n  膜系统   透性增大，离子外渗  \n\n  5. 衰老的两种主要假说  \n\n    自由基假说：SOD活性下降，自由基积累 → 膜脂过氧化 → 膜损伤 → 衰老加速。\n\n    激素调控假说：CTK/IAA/GA减少，ABA/ETH增加，蛋白水解酶活性上升。\n\n    CTK能延缓衰老：延缓叶绿素和蛋白质降解，生产上用6-BA处理花卉保鲜。\n\n  6. 脱落与激素  \n\n    离层：叶柄/果柄基部形成的分离细胞层，是脱落的直接原因。\n\n    IAA：抑制脱落（离层远轴端IAA浓度 > 近轴端时不脱落）。\n\n    ABA：促进脱落（促进酶合成，抑制IAA运输）。\n\n    ETH：促进脱落（促进纤维素酶和果胶酶合成）。","note":null},{"id":"plant-physiology-10","subject":"植物生理学","number":10,"title":"逆境生理","unit":"章","minutes":8,"html":"<h3>第7组 · 逆境生理通论<\/h3>\n<p><strong>1. 逆境与抗逆性<\/strong><\/p>\n<ul>\n<li><strong>逆境<\/strong>：对植物生存与生长不利的各种环境因素。<\/li>\n<\/ul>\n<ul>\n<li><strong>抗逆性两种方式<\/strong>：<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\"><strong>避逆性<\/strong>：通过时间/空间上的屏障<strong>避开<\/strong>逆境（如沙漠植物雨季生长）。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\"><strong>耐逆性<\/strong>：通过代谢反应<strong>抵抗<\/strong>逆境（如渗透调节、保护酶系统）。<\/li>\n<\/ul>\n<p><strong>2. 渗透调节的核心物质<\/strong><\/p>\n<ul>\n<li>逆境下植物主动积累的三种主要渗透调节物质：<strong>脯氨酸（Pro）<\/strong>、<strong>甜菜碱<\/strong>、<strong>可溶性糖<\/strong>。<\/li>\n<\/ul>\n<ul>\n<li><strong>Pro的三大作用<\/strong>：<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">①<strong>渗透调节<\/strong>（维持吸水）。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">②<strong>保护膜结构<\/strong>（亲水力强，增加束缚水）。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">③<strong>防止氨中毒<\/strong>（结合游离NH₃）。<\/li>\n<\/ul>\n<p><strong>3. ABA是“应激激素”<\/strong><\/p>\n<ul>\n<li>任何逆境下植物体内<strong>ABA<\/strong>含量都增加。<\/li>\n<\/ul>\n<ul>\n<li>ABA提高抗逆性的三条途径：<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">①促进<strong>气孔<\/strong>关闭，减少蒸腾失水。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">②促进<strong>脯氨酸<\/strong>积累（渗透调节）。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">③<strong>稳定<\/strong>膜结构，减少伤害。<\/li>\n<\/ul>\n<p><strong>4. 交叉适应<\/strong><\/p>\n<ul>\n<li>定义：植物经历一种逆境后，能提高对<strong>另一种<\/strong>逆境的抵抗能力。<\/li>\n<\/ul>\n<h3>第8组 · 水分胁迫<\/h3>\n<p><strong>5. 干旱对植物的伤害<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>原因<\/th><th>特点<\/th><\/tr><\/thead><tbody><tr><td>直接伤害<\/td><td>严重缺水（失水&gt;20%）<\/td><td>细胞脱水，机械损伤，膜系统破坏；发生快，常不可逆<\/td><\/tr><tr><td>间接伤害<\/td><td>中度缺水<\/td><td>代谢失调，光合下降，呼吸异常；缓慢，部分可逆<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>6. 抗旱性的形态和生理基础<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>三条特征<\/th><\/tr><\/thead><tbody><tr><td>形态<\/td><td>①根系发达（根冠比大）②叶片小 ③角质层厚/气孔下陷<\/td><\/tr><tr><td>生理<\/td><td>①细胞液渗透势低 ②原生质亲水性强 ③Pro和ABA含量高<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>7. 涝害的核心伤害<\/strong><\/p>\n<ul>\n<li>涝害的本质伤害是：<strong>无氧呼吸<\/strong>。<\/li>\n<\/ul>\n<ul>\n<li>三条伤害机制：<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">①<strong>无氧呼吸<\/strong>（消耗有机物，产生酒精积累）。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">②<strong>营养失调<\/strong>（好氧菌受抑制，嫌气菌活跃，H₂S/Fe²⁺积累）。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">③<strong>乙烯<\/strong>增加（低氧促进ACC合成）。<\/li>\n<\/ul>\n<h3>第9组 · 温度胁迫<\/h3>\n<p><strong>8. 冷害 vs 冻害（核心对比）<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th><\/th><th>冷害<\/th><th>冻害<\/th><\/tr><\/thead><tbody><tr><td>温度范围<\/td><td>零上低温<\/td><td>零下低温<\/td><\/tr><tr><td>伤害机制<\/td><td>膜脂由液晶相→凝胶相，膜透性增大<\/td><td>细胞结冰（细胞间→可恢复；细胞内→不可恢复）<\/td><\/tr><tr><td>能否恢复<\/td><td>冷害后缓慢恢复或不可逆（看程度）<\/td><td>细胞内结冰瞬间死亡<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>9. 抗寒锻炼的生理变化<\/strong><\/p>\n<ul>\n<li>①含水量↓，<strong>自由水/束缚水<\/strong>比值↓。<\/li>\n<\/ul>\n<ul>\n<li>②可溶性糖和Pro↑，<strong>不饱和<\/strong>脂肪酸↑。<\/li>\n<\/ul>\n<ul>\n<li>③生长停止，进入<strong>休眠<\/strong>。<\/li>\n<\/ul>\n<ul>\n<li>④<strong>ABA<\/strong>含量增加，促进休眠。<\/li>\n<\/ul>\n<h3>第10组 · 水存在状态与抗性关系（论述压轴）<\/h3>\n<p><strong>10. 自由水/束缚水比值与代谢、抗性的关系<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>状态<\/th><th>自由水/束缚水<\/th><th>原生质状态<\/th><th>代谢<\/th><th>抗逆性<\/th><th>举例<\/th><\/tr><\/thead><tbody><tr><td>自由水多<\/td><td>比值高<\/td><td>溶胶<\/td><td>旺盛<\/td><td>弱<\/td><td>生长旺盛的幼苗<\/td><\/tr><tr><td>自由水少<\/td><td>比值低<\/td><td>凝胶<\/td><td>缓慢<\/td><td>强<\/td><td>越冬植物、休眠种子<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>一句话总结<\/strong>：自由水/束缚水比值高→代谢强、生长快、抗性弱；比值低→代谢弱、生长慢、抗性强。<\/p>\n<h3>第11组 · 盐害与抗病性<\/h3>\n<p><strong>11. 盐害<\/strong><\/p>\n<ul>\n<li>土壤可溶性盐类过多对植物的不利影响称为<strong>盐害<\/strong>。<\/li>\n<\/ul>\n<ul>\n<li>植物抗盐性的三种方式：<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">①<strong>拒盐<\/strong>（阻止盐分进入）。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">②<strong>泌盐<\/strong>（将盐分排出体外）。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">③<strong>耐盐<\/strong>（将盐分隔离在液泡中/稀盐）。<\/li>\n<\/ul>\n<p><strong>12. 植保素与系统获得抗性（SAR）<\/strong><\/p>\n<ul>\n<li><strong>植保素<\/strong>：植物受病原菌侵入后产生的对病原菌<strong>有毒<\/strong>的物质。<\/li>\n<\/ul>\n<ul>\n<li><strong>系统获得抗性（SAR）<\/strong>：植物某一部分受病原体侵染后，把防御病原体的能力扩展到<strong>全株<\/strong>的现象。<\/li>\n<\/ul>","plain":"    第7组 · 逆境生理通论\n\n  1. 逆境与抗逆性  \n\n      逆境  ：对植物生存与生长不利的各种环境因素。\n\n      抗逆性两种方式  ：\n\n          避逆性  ：通过时间/空间上的屏障  避开  逆境（如沙漠植物雨季生长）。\n\n          耐逆性  ：通过代谢反应  抵抗  逆境（如渗透调节、保护酶系统）。\n\n  2. 渗透调节的核心物质  \n\n    逆境下植物主动积累的三种主要渗透调节物质：  脯氨酸（Pro）  、  甜菜碱  、  可溶性糖  。\n\n      Pro的三大作用  ：\n\n        ①  渗透调节  （维持吸水）。\n\n        ②  保护膜结构  （亲水力强，增加束缚水）。\n\n        ③  防止氨中毒  （结合游离NH₃）。\n\n  3. ABA是“应激激素”  \n\n    任何逆境下植物体内  ABA  含量都增加。\n\n    ABA提高抗逆性的三条途径：\n\n        ①促进  气孔  关闭，减少蒸腾失水。\n\n        ②促进  脯氨酸  积累（渗透调节）。\n\n        ③  稳定  膜结构，减少伤害。\n\n  4. 交叉适应  \n\n    定义：植物经历一种逆境后，能提高对  另一种  逆境的抵抗能力。\n\n    第8组 · 水分胁迫\n\n  5. 干旱对植物的伤害  \n\n  类型   原因   特点  \n  ---   ---   ---  \n  直接伤害   严重缺水（失水>20%）   细胞脱水，机械损伤，膜系统破坏；发生快，常不可逆  \n  间接伤害   中度缺水   代谢失调，光合下降，呼吸异常；缓慢，部分可逆  \n\n  6. 抗旱性的形态和生理基础  \n\n  类型   三条特征  \n  ---   ---  \n  形态   ①根系发达（根冠比大）②叶片小 ③角质层厚/气孔下陷  \n  生理   ①细胞液渗透势低 ②原生质亲水性强 ③Pro和ABA含量高  \n\n  7. 涝害的核心伤害  \n\n    涝害的本质伤害是：  无氧呼吸  。\n\n    三条伤害机制：\n\n        ①  无氧呼吸  （消耗有机物，产生酒精积累）。\n\n        ②  营养失调  （好氧菌受抑制，嫌气菌活跃，H₂S/Fe²⁺积累）。\n\n        ③  乙烯  增加（低氧促进ACC合成）。\n\n    第9组 · 温度胁迫\n\n  8. 冷害 vs 冻害（核心对比）  \n\n     冷害   冻害  \n  ---   ---   ---  \n  温度范围   零上低温   零下低温  \n  伤害机制   膜脂由液晶相→凝胶相，膜透性增大   细胞结冰（细胞间→可恢复；细胞内→不可恢复）  \n  能否恢复   冷害后缓慢恢复或不可逆（看程度）   细胞内结冰瞬间死亡  \n\n  9. 抗寒锻炼的生理变化  \n\n    ①含水量↓，  自由水/束缚水  比值↓。\n\n    ②可溶性糖和Pro↑，  不饱和  脂肪酸↑。\n\n    ③生长停止，进入  休眠  。\n\n    ④  ABA  含量增加，促进休眠。\n\n    第10组 · 水存在状态与抗性关系（论述压轴）\n\n  10. 自由水/束缚水比值与代谢、抗性的关系  \n\n  状态   自由水/束缚水   原生质状态   代谢   抗逆性   举例  \n  ---   ---   ---   ---   ---   ---  \n  自由水多   比值高   溶胶   旺盛   弱   生长旺盛的幼苗  \n  自由水少   比值低   凝胶   缓慢   强   越冬植物、休眠种子  \n\n  一句话总结  ：自由水/束缚水比值高→代谢强、生长快、抗性弱；比值低→代谢弱、生长慢、抗性强。\n\n    第11组 · 盐害与抗病性\n\n  11. 盐害  \n\n    土壤可溶性盐类过多对植物的不利影响称为  盐害  。\n\n    植物抗盐性的三种方式：\n\n        ①  拒盐  （阻止盐分进入）。\n\n        ②  泌盐  （将盐分排出体外）。\n\n        ③  耐盐  （将盐分隔离在液泡中/稀盐）。\n\n  12. 植保素与系统获得抗性（SAR）  \n\n      植保素  ：植物受病原菌侵入后产生的对病原菌  有毒  的物质。\n\n      系统获得抗性（SAR）  ：植物某一部分受病原体侵染后，把防御病原体的能力扩展到  全株  的现象。","note":null},{"id":"genetics-1","subject":"遗传学","number":1,"title":"遗传的细胞学基础","unit":"章","minutes":5,"html":"<h3>第17组 · 有丝分裂与减数分裂<\/h3>\n<p><strong>1. 有丝分裂 vs 减数分裂<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th><\/th><th>有丝分裂<\/th><th>减数分裂<\/th><\/tr><\/thead><tbody><tr><td>DNA复制<\/td><td>1次<\/td><td>1次<\/td><\/tr><tr><td>细胞分裂<\/td><td>1次<\/td><td>2次<\/td><\/tr><tr><td>子细胞数<\/td><td>2个<\/td><td>4个<\/td><\/tr><tr><td>染色体变化<\/td><td>2n→2n<\/td><td>2n→n<\/td><\/tr><tr><td>遗传意义<\/td><td>遗传稳定<\/td><td>染色体减半+基因重组<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>2. 有丝分裂四个时期<\/strong><\/p>\n<ul>\n<li>前期：核膜核仁消失，出现纺锤丝和两条染色单体。<\/li>\n<\/ul>\n<ul>\n<li>中期：染色体排列在赤道板，纺锤丝变纺锤体。<\/li>\n<\/ul>\n<ul>\n<li>后期：着丝点分裂，染色单体分开向两极移动。<\/li>\n<\/ul>\n<ul>\n<li>末期：核膜核仁重新出现，形成两个子细胞。<\/li>\n<\/ul>\n<p><strong>3. 减数分裂关键事件<\/strong><\/p>\n<ul>\n<li>联会：偶线期（同源染色体配对）。<\/li>\n<\/ul>\n<ul>\n<li>交叉互换：粗线期（非姐妹染色单体交换）。<\/li>\n<\/ul>\n<ul>\n<li>染色体减半：减数第一次分裂后期（同源染色体分离）。<\/li>\n<\/ul>\n<p><strong>4. 减数分裂的生物学意义<\/strong><\/p>\n<ul>\n<li>①染色体数目减半：雌雄配子结合（n + n）恢复2n，保持世代间染色体恒定性。<\/li>\n<\/ul>\n<ul>\n<li>②遗传重组：同源染色体联会+交叉互换，非同源染色体自由组合（2ⁿ种组合），为生物变异提供物质基础。<\/li>\n<\/ul>\n<h3>第18组 · 双受精与直感现象<\/h3>\n<p><strong>5. 双受精（名词解释）<\/strong><\/p>\n<ul>\n<li>一个精子 + 卵细胞（n）→ 合子（2n）→ 胚。<\/li>\n<\/ul>\n<ul>\n<li>另一个精子 + 两个极核（n+n）→ 初生胚乳核（3n）→ 胚乳。<\/li>\n<\/ul>\n<p><strong>6. 直感现象<\/strong><\/p>\n<ul>\n<li>胚乳直感：父本性状在当代种子的胚乳上直接表现（胚乳为3n，含父本基因）。<\/li>\n<\/ul>\n<ul>\n<li>果实直感：父本性状在当代种皮或果皮上直接表现。<\/li>\n<\/ul>\n<p><strong>7. 无融合生殖（名词解释）<\/strong><\/p>\n<ul>\n<li>定义：不经过精卵融合产生胚的现象（本质上是一种无性生殖）。<\/li>\n<\/ul>\n<ul>\n<li>三种类型：孤雌生殖、无配子生殖、不定胚。<\/li>\n<\/ul>\n<ul>\n<li>应用：可用于固定杂种优势。<\/li>\n<\/ul>","plain":"    第17组 · 有丝分裂与减数分裂\n\n  1. 有丝分裂 vs 减数分裂  \n\n     有丝分裂   减数分裂  \n  ---   ---   ---  \n  DNA复制   1次   1次  \n  细胞分裂   1次   2次  \n  子细胞数   2个   4个  \n  染色体变化   2n→2n   2n→n  \n  遗传意义   遗传稳定   染色体减半+基因重组  \n\n  2. 有丝分裂四个时期  \n\n    前期：核膜核仁消失，出现纺锤丝和两条染色单体。\n\n    中期：染色体排列在赤道板，纺锤丝变纺锤体。\n\n    后期：着丝点分裂，染色单体分开向两极移动。\n\n    末期：核膜核仁重新出现，形成两个子细胞。\n\n  3. 减数分裂关键事件  \n\n    联会：偶线期（同源染色体配对）。\n\n    交叉互换：粗线期（非姐妹染色单体交换）。\n\n    染色体减半：减数第一次分裂后期（同源染色体分离）。\n\n  4. 减数分裂的生物学意义  \n\n    ①染色体数目减半：雌雄配子结合（n + n）恢复2n，保持世代间染色体恒定性。\n\n    ②遗传重组：同源染色体联会+交叉互换，非同源染色体自由组合（2ⁿ种组合），为生物变异提供物质基础。\n\n    第18组 · 双受精与直感现象\n\n  5. 双受精（名词解释）  \n\n    一个精子 + 卵细胞（n）→ 合子（2n）→ 胚。\n\n    另一个精子 + 两个极核（n+n）→ 初生胚乳核（3n）→ 胚乳。\n\n  6. 直感现象  \n\n    胚乳直感：父本性状在当代种子的胚乳上直接表现（胚乳为3n，含父本基因）。\n\n    果实直感：父本性状在当代种皮或果皮上直接表现。\n\n  7. 无融合生殖（名词解释）  \n\n    定义：不经过精卵融合产生胚的现象（本质上是一种无性生殖）。\n\n    三种类型：孤雌生殖、无配子生殖、不定胚。\n\n    应用：可用于固定杂种优势。","note":null},{"id":"genetics-2","subject":"遗传学","number":2,"title":"孟德尔遗传定律","unit":"章","minutes":6,"html":"<h3>第17组 · 分离定律与独立分配定律<\/h3>\n<p><strong>1. 分离定律<\/strong><\/p>\n<ul>\n<li>核心：成对的基因在配子形成时<strong>彼此分离<\/strong>，每个配子只含成对基因中的一个。<\/li>\n<\/ul>\n<ul>\n<li>验证方法：<strong>测交<\/strong>（杂合子 × 隐性纯合子）→ 后代1:1分离比。<\/li>\n<\/ul>\n<ul>\n<li>F2典型比：3:1（显性:隐性）。<\/li>\n<\/ul>\n<p><strong>2. 独立分配定律<\/strong><\/p>\n<ul>\n<li>核心：非同源染色体上的非等位基因在配子形成时<strong>自由组合<\/strong>。<\/li>\n<\/ul>\n<ul>\n<li>F2典型比：9:3:3:1。<\/li>\n<\/ul>\n<ul>\n<li>测交比：1:1:1:1。<\/li>\n<\/ul>\n<ul>\n<li>n对独立基因的F2表现型比：(3:1)ⁿ。<\/li>\n<\/ul>\n<h3>第18组 · 显隐性关系与复等位基因<\/h3>\n<p><strong>3. 四种显性类型<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>特点<\/th><th>F2表现型比<\/th><\/tr><\/thead><tbody><tr><td>完全显性<\/td><td>F1表现和显性亲本完全一样<\/td><td>3:1<\/td><\/tr><tr><td>不完全显性<\/td><td>F1表现介于两亲本之间<\/td><td>1:2:1<\/td><\/tr><tr><td>共显性<\/td><td>F1同时表现双亲性状<\/td><td>1:2:1<\/td><\/tr><tr><td>镶嵌显性<\/td><td>双亲性状在同一器官不同部位分别表现<\/td><td>1:2:1<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>4. 复等位基因<\/strong><\/p>\n<ul>\n<li>定义：同一位点上存在3个或以上的等位基因，但一个二倍体个体只能有其中2个。<\/li>\n<\/ul>\n<ul>\n<li>经典举例：<strong>ABO血型<\/strong>（IA、IB、i三个复等位基因，IA和IB共显性，都对i显性）。<\/li>\n<\/ul>\n<h3>第19组 · 致死基因与基因互作<\/h3>\n<p><strong>5. 致死基因<\/strong><\/p>\n<ul>\n<li>定义：导致个体死亡的基因。隐性致死需纯合才致死，显性致死杂合即可致死。<\/li>\n<\/ul>\n<p><strong>6. 非等位基因互作（9:3:3:1变形）<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>互作类型<\/th><th>F2比例<\/th><\/tr><\/thead><tbody><tr><td>互补作用<\/td><td>9:7<\/td><\/tr><tr><td>积加作用<\/td><td>9:6:1<\/td><\/tr><tr><td>重叠作用<\/td><td>15:1<\/td><\/tr><tr><td>显性上位<\/td><td>12:3:1<\/td><\/tr><tr><td>隐性上位<\/td><td>9:3:4<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>7. 多因一效 vs 一因多效<\/strong><\/p>\n<ul>\n<li>多因一效：多个基因影响同一性状。<\/li>\n<\/ul>\n<ul>\n<li>一因多效：一个基因影响多个性状。<\/li>\n<\/ul>","plain":"    第17组 · 分离定律与独立分配定律\n\n  1. 分离定律  \n\n    核心：成对的基因在配子形成时  彼此分离  ，每个配子只含成对基因中的一个。\n\n    验证方法：  测交  （杂合子 × 隐性纯合子）→ 后代1:1分离比。\n\n    F2典型比：3:1（显性:隐性）。\n\n  2. 独立分配定律  \n\n    核心：非同源染色体上的非等位基因在配子形成时  自由组合  。\n\n    F2典型比：9:3:3:1。\n\n    测交比：1:1:1:1。\n\n    n对独立基因的F2表现型比：(3:1)ⁿ。\n\n    第18组 · 显隐性关系与复等位基因\n\n  3. 四种显性类型  \n\n  类型   特点   F2表现型比  \n  ---   ---   ---  \n  完全显性   F1表现和显性亲本完全一样   3:1  \n  不完全显性   F1表现介于两亲本之间   1:2:1  \n  共显性   F1同时表现双亲性状   1:2:1  \n  镶嵌显性   双亲性状在同一器官不同部位分别表现   1:2:1  \n\n  4. 复等位基因  \n\n    定义：同一位点上存在3个或以上的等位基因，但一个二倍体个体只能有其中2个。\n\n    经典举例：  ABO血型  （IA、IB、i三个复等位基因，IA和IB共显性，都对i显性）。\n\n    第19组 · 致死基因与基因互作\n\n  5. 致死基因  \n\n    定义：导致个体死亡的基因。隐性致死需纯合才致死，显性致死杂合即可致死。\n\n  6. 非等位基因互作（9:3:3:1变形）  \n\n  互作类型   F2比例  \n  ---   ---  \n  互补作用   9:7  \n  积加作用   9:6:1  \n  重叠作用   15:1  \n  显性上位   12:3:1  \n  隐性上位   9:3:4  \n\n  7. 多因一效 vs 一因多效  \n\n    多因一效：多个基因影响同一性状。\n\n    一因多效：一个基因影响多个性状。","note":null},{"id":"genetics-3","subject":"遗传学","number":3,"title":"连锁遗传定律","unit":"章","minutes":5,"html":"<h3>第16组 · 连锁遗传基础<\/h3>\n<p><strong>1. 连锁遗传 vs 独立遗传<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th><\/th><th>独立遗传<\/th><th>连锁遗传<\/th><\/tr><\/thead><tbody><tr><td>基因位置<\/td><td>非同源染色体<\/td><td>同源染色体<\/td><\/tr><tr><td>配子类型比例<\/td><td>1:1:1:1<\/td><td>亲本型 &gt; 重组型<\/td><\/tr><tr><td>重组型配子比例<\/td><td>50%<\/td><td>&lt; 50%<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>2. 完全连锁 vs 不完全连锁<\/strong><\/p>\n<ul>\n<li>完全连锁：无交换 → 只产生亲本型配子（比例1:1）。<\/li>\n<\/ul>\n<ul>\n<li>不完全连锁：有交换 → 产生亲本型 + 重组型配子（亲本型多，重组型少）。<\/li>\n<\/ul>\n<h3>第17组 · 交换值计算<\/h3>\n<p><strong>3. 交换值公式<\/strong><\/p>\n<ul>\n<li>交换值 = 重组型配子数 / 总配子数 × 100%。<\/li>\n<\/ul>\n<ul>\n<li>单位：厘摩（cM），1cM = 1%交换值。<\/li>\n<\/ul>\n<ul>\n<li>范围：0 ~ 50%。<\/li>\n<\/ul>\n<p><strong>4. 用后代个体数计算<\/strong><\/p>\n<ul>\n<li>交换值% = 重组型个体数 / 总个体数 × 100%。<\/li>\n<\/ul>\n<ul>\n<li>例题：某测交后代中，亲本型个体180个，重组型20个，总200个，交换值 = 20/200 × 100% = 10%。<\/li>\n<\/ul>\n<h3>第18组 · 基因定位（三点测交）<\/h3>\n<p><strong>5. 三点测交三步法<\/strong><\/p>\n<ul>\n<li>步骤1：找双交换类型（数量最少的两种）→ 与亲本型对比 → 确定中间基因。<\/li>\n<\/ul>\n<ul>\n<li>步骤2：确定基因顺序后，分别计算两两之间的交换值 → 标出遗传距离。<\/li>\n<\/ul>\n<ul>\n<li>步骤3：双交换值 = 双交换型个体数 / 总个体数 × 100%。<\/li>\n<\/ul>\n<p><strong>6. 符合系数与干扰<\/strong><\/p>\n<ul>\n<li>符合系数 = 实际双交换值 / 理论双交换值。<\/li>\n<\/ul>\n<ul>\n<li>理论双交换值 = 两个单交换值的乘积。<\/li>\n<\/ul>\n<ul>\n<li>符合系数越接近1 → 干扰越小；越接近0 → 干扰越大。<\/li>\n<\/ul>\n<h3>第19组 · 性别决定与性连锁<\/h3>\n<p><strong>7. XY型 vs ZW型<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th><\/th><th>XY型<\/th><th>ZW型<\/th><\/tr><\/thead><tbody><tr><td>雌性性染色体<\/td><td>XX<\/td><td>ZW<\/td><\/tr><tr><td>雄性性染色体<\/td><td>XY<\/td><td>ZZ<\/td><\/tr><tr><td>性别决定<\/td><td>父本提供X或Y<\/td><td>母本提供Z或W<\/td><\/tr><tr><td>代表<\/td><td>人类、果蝇<\/td><td>鸟类、家蚕<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>8. 伴X隐性遗传的三大特征<\/strong><\/p>\n<ul>\n<li>①男患者多于女患者（男半合子，女需纯合）。<\/li>\n<\/ul>\n<ul>\n<li>②交叉遗传（父亲的X传给女儿，儿子的X来自母亲）。<\/li>\n<\/ul>\n<ul>\n<li>③女患者的父亲和儿子一定患病。<\/li>\n<\/ul>\n<ul>\n<li>典型例子：人类红绿色盲。<\/li>\n<\/ul>\n<p><strong>9. 限性遗传 vs 从性遗传<\/strong><\/p>\n<ul>\n<li>限性遗传：基因在常染色体或性染色体上，但只在一个性别中表达（如产蛋性状只在雌性表现）。<\/li>\n<\/ul>\n<ul>\n<li>从性遗传：基因在常染色体上，但在不同性别中显隐性不同（如绵羊有角/无角）。<\/li>\n<\/ul>","plain":"    第16组 · 连锁遗传基础\n\n  1. 连锁遗传 vs 独立遗传  \n\n     独立遗传   连锁遗传  \n  ---   ---   ---  \n  基因位置   非同源染色体   同源染色体  \n  配子类型比例   1:1:1:1   亲本型 > 重组型  \n  重组型配子比例   50%   < 50%  \n\n  2. 完全连锁 vs 不完全连锁  \n\n    完全连锁：无交换 → 只产生亲本型配子（比例1:1）。\n\n    不完全连锁：有交换 → 产生亲本型 + 重组型配子（亲本型多，重组型少）。\n\n    第17组 · 交换值计算\n\n  3. 交换值公式  \n\n    交换值 = 重组型配子数 / 总配子数 × 100%。\n\n    单位：厘摩（cM），1cM = 1%交换值。\n\n    范围：0 ~ 50%。\n\n  4. 用后代个体数计算  \n\n    交换值% = 重组型个体数 / 总个体数 × 100%。\n\n    例题：某测交后代中，亲本型个体180个，重组型20个，总200个，交换值 = 20/200 × 100% = 10%。\n\n    第18组 · 基因定位（三点测交）\n\n  5. 三点测交三步法  \n\n    步骤1：找双交换类型（数量最少的两种）→ 与亲本型对比 → 确定中间基因。\n\n    步骤2：确定基因顺序后，分别计算两两之间的交换值 → 标出遗传距离。\n\n    步骤3：双交换值 = 双交换型个体数 / 总个体数 × 100%。\n\n  6. 符合系数与干扰  \n\n    符合系数 = 实际双交换值 / 理论双交换值。\n\n    理论双交换值 = 两个单交换值的乘积。\n\n    符合系数越接近1 → 干扰越小；越接近0 → 干扰越大。\n\n    第19组 · 性别决定与性连锁\n\n  7. XY型 vs ZW型  \n\n     XY型   ZW型  \n  ---   ---   ---  \n  雌性性染色体   XX   ZW  \n  雄性性染色体   XY   ZZ  \n  性别决定   父本提供X或Y   母本提供Z或W  \n  代表   人类、果蝇   鸟类、家蚕  \n\n  8. 伴X隐性遗传的三大特征  \n\n    ①男患者多于女患者（男半合子，女需纯合）。\n\n    ②交叉遗传（父亲的X传给女儿，儿子的X来自母亲）。\n\n    ③女患者的父亲和儿子一定患病。\n\n    典型例子：人类红绿色盲。\n\n  9. 限性遗传 vs 从性遗传  \n\n    限性遗传：基因在常染色体或性染色体上，但只在一个性别中表达（如产蛋性状只在雌性表现）。\n\n    从性遗传：基因在常染色体上，但在不同性别中显隐性不同（如绵羊有角/无角）。","note":null},{"id":"genetics-4","subject":"遗传学","number":4,"title":"染色体结构变异","unit":"章","minutes":5,"html":"<h3>第19组 · 四种结构变异对比<\/h3>\n<p><strong>1. 四种变异的定义与遗传效应<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>定义<\/th><th>遗传效应<\/th><th>细胞学特征<\/th><\/tr><\/thead><tbody><tr><td>缺失<\/td><td>染色体丢失一段<\/td><td>假显性（显性基因缺失→隐性基因表现）<\/td><td>缺失环<\/td><\/tr><tr><td>重复<\/td><td>染色体某一段重复出现<\/td><td>剂量效应（影响比缺失小）<\/td><td>重复环<\/td><\/tr><tr><td>倒位<\/td><td>染色体某一段颠倒180°<\/td><td>交换抑制（倒位区段内交换→配子不育）<\/td><td>倒位圈<\/td><\/tr><tr><td>易位<\/td><td>染色体片段转移到非同源染色体上<\/td><td>半不育（约一半配子不育）<\/td><td>十字形结构<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>2. 缺失<\/strong><\/p>\n<ul>\n<li>缺失杂合体减数分裂时形成缺失环。<\/li>\n<\/ul>\n<ul>\n<li>缺失染色体通过花粉的传递率极低（花粉对缺失敏感，常不育）。<\/li>\n<\/ul>\n<ul>\n<li>假显性：显性基因缺失后，其同源染色体上的隐性基因得以表现。<\/li>\n<\/ul>\n<p><strong>3. 重复<\/strong><\/p>\n<ul>\n<li>重复杂合体减数分裂时形成重复环。<\/li>\n<\/ul>\n<ul>\n<li>剂量效应：基因产物增多（如果蝇“棒眼”）。<\/li>\n<\/ul>\n<ul>\n<li>重复对表现型的影响通常比缺失轻。<\/li>\n<\/ul>\n<p><strong>4. 倒位<\/strong><\/p>\n<ul>\n<li>两种类型：臂间倒位（涉及两条臂，包括着丝粒）、臂内倒位（只在一条臂内）。<\/li>\n<\/ul>\n<ul>\n<li>倒位杂合体减数分裂时形成倒位圈。<\/li>\n<\/ul>\n<ul>\n<li>交换抑制：倒位区段内发生交换后，产生的配子部分不育（形成的染色体有重复和缺失）。<\/li>\n<\/ul>\n<p><strong>5. 易位<\/strong><\/p>\n<ul>\n<li>相互易位：两条非同源染色体互相交换片段——最常见。<\/li>\n<\/ul>\n<ul>\n<li>易位杂合体减数分裂时形成十字形结构（四体环或四体链）。<\/li>\n<\/ul>\n<ul>\n<li>半不育：易位杂合体产生的配子中约一半不育。相邻式分离产生重复和缺失的配子，不育；交替式分离产生正常的配子，可育。<\/li>\n<\/ul>\n<p><strong>6. 易位与倒位的本质区别<\/strong><\/p>\n<ul>\n<li>易位：非同源染色体之间的交换。<\/li>\n<\/ul>\n<ul>\n<li>倒位：同一条染色体内部的颠倒。<\/li>\n<\/ul>","plain":"    第19组 · 四种结构变异对比\n\n  1. 四种变异的定义与遗传效应  \n\n  类型   定义   遗传效应   细胞学特征  \n  ---   ---   ---   ---  \n  缺失   染色体丢失一段   假显性（显性基因缺失→隐性基因表现）   缺失环  \n  重复   染色体某一段重复出现   剂量效应（影响比缺失小）   重复环  \n  倒位   染色体某一段颠倒180°   交换抑制（倒位区段内交换→配子不育）   倒位圈  \n  易位   染色体片段转移到非同源染色体上   半不育（约一半配子不育）   十字形结构  \n\n  2. 缺失  \n\n    缺失杂合体减数分裂时形成缺失环。\n\n    缺失染色体通过花粉的传递率极低（花粉对缺失敏感，常不育）。\n\n    假显性：显性基因缺失后，其同源染色体上的隐性基因得以表现。\n\n  3. 重复  \n\n    重复杂合体减数分裂时形成重复环。\n\n    剂量效应：基因产物增多（如果蝇“棒眼”）。\n\n    重复对表现型的影响通常比缺失轻。\n\n  4. 倒位  \n\n    两种类型：臂间倒位（涉及两条臂，包括着丝粒）、臂内倒位（只在一条臂内）。\n\n    倒位杂合体减数分裂时形成倒位圈。\n\n    交换抑制：倒位区段内发生交换后，产生的配子部分不育（形成的染色体有重复和缺失）。\n\n  5. 易位  \n\n    相互易位：两条非同源染色体互相交换片段——最常见。\n\n    易位杂合体减数分裂时形成十字形结构（四体环或四体链）。\n\n    半不育：易位杂合体产生的配子中约一半不育。相邻式分离产生重复和缺失的配子，不育；交替式分离产生正常的配子，可育。\n\n  6. 易位与倒位的本质区别  \n\n    易位：非同源染色体之间的交换。\n\n    倒位：同一条染色体内部的颠倒。","note":null},{"id":"genetics-5","subject":"遗传学","number":5,"title":"染色体数目变异","unit":"章","minutes":5,"html":"<h3>第17组 · 整倍体<\/h3>\n<p><strong>1. 染色体组的三个基本特征<\/strong><\/p>\n<ul>\n<li>①不同属有独特的染色体基数（小麦x=7，水稻x=12）。<\/li>\n<\/ul>\n<ul>\n<li>②一个染色体组内各染色体形态、结构和载有的基因彼此不同。<\/li>\n<\/ul>\n<ul>\n<li>③构成一个完整协调的整体，任何一个成员的缺少对生物都是有害的。<\/li>\n<\/ul>\n<p><strong>2. 整倍体类型<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>染色体组成<\/th><th>代表<\/th><\/tr><\/thead><tbody><tr><td>单倍体<\/td><td>n<\/td><td>花药培养获得<\/td><\/tr><tr><td>二倍体<\/td><td>2n<\/td><td>大多数动植物<\/td><\/tr><tr><td>同源三倍体<\/td><td>3n<\/td><td>无籽西瓜<\/td><\/tr><tr><td>同源四倍体<\/td><td>4n<\/td><td>四倍体西瓜<\/td><\/tr><tr><td>异源四倍体<\/td><td>2n₁+2n₂<\/td><td>棉花（AADD）、油菜<\/td><\/tr><tr><td>异源六倍体<\/td><td>2n₁+2n₂+2n₃<\/td><td>普通小麦（AABBDD，2n=42）<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>3. 普通小麦<\/strong><\/p>\n<ul>\n<li>普通小麦 = 异源六倍体，染色体组成为 AABBDD，2n=42。<\/li>\n<\/ul>\n<ul>\n<li>由三个不同物种的染色体组合并加倍形成。<\/li>\n<\/ul>\n<p><strong>4. 单倍体育种<\/strong><\/p>\n<ul>\n<li>方法：花药/花粉培养 → 单倍体（n）→ 染色体加倍 → 纯合二倍体（2n）。<\/li>\n<\/ul>\n<ul>\n<li>优点：缩短育种年限（只需一代即可纯合），提高选择效率。<\/li>\n<\/ul>\n<h3>第18组 · 非整倍体<\/h3>\n<p><strong>5. 非整倍体类型<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>染色体组成<\/th><th>简称<\/th><\/tr><\/thead><tbody><tr><td>单体<\/td><td>2n-1<\/td><td>缺一条染色体<\/td><\/tr><tr><td>缺体<\/td><td>2n-2<\/td><td>缺一对同源染色体<\/td><\/tr><tr><td>三体<\/td><td>2n+1<\/td><td>多一条染色体<\/td><\/tr><tr><td>四体<\/td><td>2n+2<\/td><td>多一对同源染色体<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>6. 三体的应用<\/strong><\/p>\n<ul>\n<li>三体可用于基因定位——如果某个隐性性状在特定的三体自交后代中出现特殊的分离比，说明该基因在对应的那条染色体上。<\/li>\n<\/ul>","plain":"    第17组 · 整倍体\n\n  1. 染色体组的三个基本特征  \n\n    ①不同属有独特的染色体基数（小麦x=7，水稻x=12）。\n\n    ②一个染色体组内各染色体形态、结构和载有的基因彼此不同。\n\n    ③构成一个完整协调的整体，任何一个成员的缺少对生物都是有害的。\n\n  2. 整倍体类型  \n\n  类型   染色体组成   代表  \n  ---   ---   ---  \n  单倍体   n   花药培养获得  \n  二倍体   2n   大多数动植物  \n  同源三倍体   3n   无籽西瓜  \n  同源四倍体   4n   四倍体西瓜  \n  异源四倍体   2n₁+2n₂   棉花（AADD）、油菜  \n  异源六倍体   2n₁+2n₂+2n₃   普通小麦（AABBDD，2n=42）  \n\n  3. 普通小麦  \n\n    普通小麦 = 异源六倍体，染色体组成为 AABBDD，2n=42。\n\n    由三个不同物种的染色体组合并加倍形成。\n\n  4. 单倍体育种  \n\n    方法：花药/花粉培养 → 单倍体（n）→ 染色体加倍 → 纯合二倍体（2n）。\n\n    优点：缩短育种年限（只需一代即可纯合），提高选择效率。\n\n    第18组 · 非整倍体\n\n  5. 非整倍体类型  \n\n  类型   染色体组成   简称  \n  ---   ---   ---  \n  单体   2n-1   缺一条染色体  \n  缺体   2n-2   缺一对同源染色体  \n  三体   2n+1   多一条染色体  \n  四体   2n+2   多一对同源染色体  \n\n  6. 三体的应用  \n\n    三体可用于基因定位——如果某个隐性性状在特定的三体自交后代中出现特殊的分离比，说明该基因在对应的那条染色体上。","note":null},{"id":"genetics-6","subject":"遗传学","number":6,"title":"微生物的遗传","unit":"章","minutes":5,"html":"<h3>第19组 · 细菌遗传三种方式<\/h3>\n<p><strong>1. 转化<\/strong><\/p>\n<ul>\n<li>供体菌的裸露DNA片段被受体菌直接吸收，整合到受体基因组中。<\/li>\n<\/ul>\n<ul>\n<li>经典实验：肺炎双球菌转化实验（Avery证明DNA是遗传物质）。<\/li>\n<\/ul>\n<p><strong>2. 接合<\/strong><\/p>\n<ul>\n<li>通过细胞间直接接触，供体菌将DNA转移到受体菌。<\/li>\n<\/ul>\n<ul>\n<li>F因子：细菌中的致育因子，含F因子的为F⁺，不含的为F⁻。<\/li>\n<\/ul>\n<ul>\n<li>Hfr菌株：F因子整合到染色体上的菌株，能高频转移染色体DNA。<\/li>\n<\/ul>\n<p><strong>3. 转导<\/strong><\/p>\n<ul>\n<li>通过噬菌体作为载体，将供体菌的DNA片段携带到受体菌。<\/li>\n<\/ul>\n<ul>\n<li>普遍性转导：噬菌体包装任意细菌DNA片段。<\/li>\n<\/ul>\n<ul>\n<li>局限性转导：噬菌体只包装特定位置的细菌DNA。<\/li>\n<\/ul>\n<p><strong>4. 三种方式对比<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>方式<\/th><th>媒介<\/th><th>DNA形式<\/th><\/tr><\/thead><tbody><tr><td>转化<\/td><td>无（直接吸收）<\/td><td>裸露DNA<\/td><\/tr><tr><td>接合<\/td><td>细胞接触<\/td><td>F质粒/染色体DNA<\/td><\/tr><tr><td>转导<\/td><td>噬菌体<\/td><td>噬菌体包装的DNA<\/td><\/tr><\/tbody><\/table><\/div>\n<h3>第20组 · 噬菌体与真菌遗传<\/h3>\n<p><strong>5. 烈性噬菌体 vs 温和性噬菌体<\/strong><\/p>\n<ul>\n<li>烈性噬菌体：侵染后立即裂解宿主细胞。<\/li>\n<\/ul>\n<ul>\n<li>温和性噬菌体：侵染后整合到宿主染色体（溶原状态），可随宿主复制，条件合适时进入裂解途径。<\/li>\n<\/ul>\n<ul>\n<li>溶原性细菌：含有温和噬菌体DNA但找不到完整噬菌体的细菌。<\/li>\n<\/ul>\n<p><strong>6. 红色面包霉（链孢霉）的特点<\/strong><\/p>\n<ul>\n<li>单倍体世代占优势（所有突变都能直接表现）。<\/li>\n<\/ul>\n<ul>\n<li>子囊孢子排列有序（可进行四分子分析）。<\/li>\n<\/ul>","plain":"    第19组 · 细菌遗传三种方式\n\n  1. 转化  \n\n    供体菌的裸露DNA片段被受体菌直接吸收，整合到受体基因组中。\n\n    经典实验：肺炎双球菌转化实验（Avery证明DNA是遗传物质）。\n\n  2. 接合  \n\n    通过细胞间直接接触，供体菌将DNA转移到受体菌。\n\n    F因子：细菌中的致育因子，含F因子的为F⁺，不含的为F⁻。\n\n    Hfr菌株：F因子整合到染色体上的菌株，能高频转移染色体DNA。\n\n  3. 转导  \n\n    通过噬菌体作为载体，将供体菌的DNA片段携带到受体菌。\n\n    普遍性转导：噬菌体包装任意细菌DNA片段。\n\n    局限性转导：噬菌体只包装特定位置的细菌DNA。\n\n  4. 三种方式对比  \n\n  方式   媒介   DNA形式  \n  ---   ---   ---  \n  转化   无（直接吸收）   裸露DNA  \n  接合   细胞接触   F质粒/染色体DNA  \n  转导   噬菌体   噬菌体包装的DNA  \n\n    第20组 · 噬菌体与真菌遗传\n\n  5. 烈性噬菌体 vs 温和性噬菌体  \n\n    烈性噬菌体：侵染后立即裂解宿主细胞。\n\n    温和性噬菌体：侵染后整合到宿主染色体（溶原状态），可随宿主复制，条件合适时进入裂解途径。\n\n    溶原性细菌：含有温和噬菌体DNA但找不到完整噬菌体的细菌。\n\n  6. 红色面包霉（链孢霉）的特点  \n\n    单倍体世代占优势（所有突变都能直接表现）。\n\n    子囊孢子排列有序（可进行四分子分析）。","note":null},{"id":"genetics-7","subject":"遗传学","number":7,"title":"细胞质遗传","unit":"章","minutes":6,"html":"<h3>第20组 · 细胞质遗传概念与特点<\/h3>\n<p><strong>1. 定义<\/strong><\/p>\n<ul>\n<li>由细胞质内遗传物质（线粒体DNA、叶绿体DNA）控制的遗传现象，又称母性遗传、非孟德尔遗传。<\/li>\n<\/ul>\n<p><strong>2. 特点<\/strong><\/p>\n<ul>\n<li>①非孟德尔式，杂交后代不出现一定分离比。<\/li>\n<\/ul>\n<ul>\n<li>②正反交不同，F1只表现母本性状。<\/li>\n<\/ul>\n<ul>\n<li>③连续回交核基因可被置换，细胞质基因控制的性状仍不消失。<\/li>\n<\/ul>\n<ul>\n<li>④遗传物质在细胞质中。<\/li>\n<\/ul>\n<p><strong>3. 母性影响<\/strong><\/p>\n<ul>\n<li>子代表型由母本核基因型决定，本质是核遗传，不是细胞质遗传。<\/li>\n<\/ul>\n<ul>\n<li>经典例子：椎实螺外壳旋转方向。<\/li>\n<\/ul>\n<ul>\n<li>与细胞质遗传区别：母性影响由核基因控制，延迟一代表现。<\/li>\n<\/ul>\n<h3>第21组 · 细胞质基因组遗传<\/h3>\n<p><strong>4. 线粒体DNA特点<\/strong><\/p>\n<ul>\n<li>裸露双链环状，可含重复序列，植物线粒体基因组通常较大，两条链密度不同，单个拷贝小。<\/li>\n<\/ul>\n<ul>\n<li>线粒体遗传表现：红色面包霉缓慢生长突变型、酵母小菌落。<\/li>\n<\/ul>\n<p><strong>5. 叶绿体DNA特点<\/strong><\/p>\n<ul>\n<li>闭合环状双链，多拷贝，浮力密度与核DNA有差异。<\/li>\n<\/ul>\n<ul>\n<li>叶绿体遗传表现：紫茉莉花斑性状、玉米条纹叶。<\/li>\n<\/ul>\n<h3>第22组 · 植物雄性不育与三系配套<\/h3>\n<p><strong>6. 雄性不育<\/strong><\/p>\n<ul>\n<li>雄蕊发育不正常，不能产生正常花粉，但雌蕊正常。<\/li>\n<\/ul>\n<p><strong>7. 质核互作不育型（CMS）<\/strong><\/p>\n<ul>\n<li>由细胞质不育基因S和核隐性基因rr共同控制。<\/li>\n<\/ul>\n<ul>\n<li>不育基因型：S(rr)。<\/li>\n<\/ul>\n<ul>\n<li>可育基因型：N(rr)、N(RR)、N(Rr)、S(RR)、S(Rr)。<\/li>\n<\/ul>\n<ul>\n<li>一句话记忆：只要有S + rr就不育；有R基因或细胞质为N就可育。<\/li>\n<\/ul>\n<p><strong>8. 三系配套<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>三系<\/th><th>基因型<\/th><th>功能<\/th><\/tr><\/thead><tbody><tr><td>不育系（A系）<\/td><td>S(rr)<\/td><td>杂交制种母本<\/td><\/tr><tr><td>保持系（B系）<\/td><td>N(rr)<\/td><td>繁殖不育系<\/td><\/tr><tr><td>恢复系（R系）<\/td><td>N(RR)或S(RR)<\/td><td>恢复育性，生产杂交种<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>9. 应用<\/strong><\/p>\n<ul>\n<li>杂交制种免去人工去雄，降低种子成本，提高杂交种纯度（水稻、玉米、高粱等）。<\/li>\n<\/ul>","plain":"    第20组 · 细胞质遗传概念与特点\n\n  1. 定义  \n\n    由细胞质内遗传物质（线粒体DNA、叶绿体DNA）控制的遗传现象，又称母性遗传、非孟德尔遗传。\n\n  2. 特点  \n\n    ①非孟德尔式，杂交后代不出现一定分离比。\n\n    ②正反交不同，F1只表现母本性状。\n\n    ③连续回交核基因可被置换，细胞质基因控制的性状仍不消失。\n\n    ④遗传物质在细胞质中。\n\n  3. 母性影响  \n\n    子代表型由母本核基因型决定，本质是核遗传，不是细胞质遗传。\n\n    经典例子：椎实螺外壳旋转方向。\n\n    与细胞质遗传区别：母性影响由核基因控制，延迟一代表现。\n\n    第21组 · 细胞质基因组遗传\n\n  4. 线粒体DNA特点  \n\n    裸露双链环状，可含重复序列，植物线粒体基因组通常较大，两条链密度不同，单个拷贝小。\n\n    线粒体遗传表现：红色面包霉缓慢生长突变型、酵母小菌落。\n\n  5. 叶绿体DNA特点  \n\n    闭合环状双链，多拷贝，浮力密度与核DNA有差异。\n\n    叶绿体遗传表现：紫茉莉花斑性状、玉米条纹叶。\n\n    第22组 · 植物雄性不育与三系配套\n\n  6. 雄性不育  \n\n    雄蕊发育不正常，不能产生正常花粉，但雌蕊正常。\n\n  7. 质核互作不育型（CMS）  \n\n    由细胞质不育基因S和核隐性基因rr共同控制。\n\n    不育基因型：S(rr)。\n\n    可育基因型：N(rr)、N(RR)、N(Rr)、S(RR)、S(Rr)。\n\n    一句话记忆：只要有S + rr就不育；有R基因或细胞质为N就可育。\n\n  8. 三系配套  \n\n  三系   基因型   功能  \n  ---   ---   ---  \n  不育系（A系）   S(rr)   杂交制种母本  \n  保持系（B系）   N(rr)   繁殖不育系  \n  恢复系（R系）   N(RR)或S(RR)   恢复育性，生产杂交种  \n\n  9. 应用  \n\n    杂交制种免去人工去雄，降低种子成本，提高杂交种纯度（水稻、玉米、高粱等）。","note":"细胞质遗传不等同于母性遗传；多数高等植物表现为母系遗传，但部分生物可父系或双亲传递。植物线粒体DNA也可以含有重复序列。"},{"id":"soil-science-1","subject":"土壤学","number":1,"title":"土壤概念与肥力","unit":"卡","minutes":4,"html":"<h3>第23组 · 土壤概念与组成<\/h3>\n<p><strong>1. 土壤定义（名词解释极高频）<\/strong><\/p>\n<ul>\n<li>土壤是在生物、气候、母质、地形、时间五大因素综合作用下形成的，能生长植物的、处于永恒变化中的疏松矿物质与有机质的混合物。<\/li>\n<\/ul>\n<p><strong>2. 五大成土因素<\/strong><\/p>\n<ul>\n<li>①母质 ②气候 ③生物 ④地形 ⑤时间<\/li>\n<\/ul>\n<p><strong>3. 土壤三相组成<\/strong><\/p>\n<ul>\n<li>①固相（矿物质+有机质）<\/li>\n<\/ul>\n<ul>\n<li>②液相（土壤水）<\/li>\n<\/ul>\n<ul>\n<li>③气相（土壤空气）<\/li>\n<\/ul>\n<h3>第24组 · 土壤功能与重要性<\/h3>\n<p><strong>4. 土壤的主要功能<\/strong><\/p>\n<ul>\n<li>①生产功能（农业生产基地）<\/li>\n<\/ul>\n<ul>\n<li>②生态功能（物质能量交换场所）<\/li>\n<\/ul>\n<ul>\n<li>③环境功能（缓冲净化污染物）<\/li>\n<\/ul>\n<ul>\n<li>④工程功能（建筑地基）<\/li>\n<\/ul>\n<ul>\n<li>⑤社会功能（人类生存依赖的资源）<\/li>\n<\/ul>\n<p><strong>5. 土壤与各圈层的关系<\/strong><\/p>\n<ul>\n<li>与大气圈：进行水、热、气的平衡交换，生物固氮。<\/li>\n<\/ul>\n<ul>\n<li>与水圈：承接降水，参与水循环。<\/li>\n<\/ul>\n<ul>\n<li>与生物圈：植物扎根的基地，微生物分解的场所。<\/li>\n<\/ul>\n<ul>\n<li>与岩石圈：岩石风化释放矿质元素。<\/li>\n<\/ul>\n<p><strong>6. 土壤污染的四大特性<\/strong><\/p>\n<ul>\n<li>①隐蔽性 ②潜伏性 ③不可逆性 ④长期性<\/li>\n<\/ul>","plain":"    第23组 · 土壤概念与组成\n\n  1. 土壤定义（名词解释极高频）  \n\n    土壤是在生物、气候、母质、地形、时间五大因素综合作用下形成的，能生长植物的、处于永恒变化中的疏松矿物质与有机质的混合物。\n\n  2. 五大成土因素  \n\n    ①母质 ②气候 ③生物 ④地形 ⑤时间\n\n  3. 土壤三相组成  \n\n    ①固相（矿物质+有机质）\n\n    ②液相（土壤水）\n\n    ③气相（土壤空气）\n\n    第24组 · 土壤功能与重要性\n\n  4. 土壤的主要功能  \n\n    ①生产功能（农业生产基地）\n\n    ②生态功能（物质能量交换场所）\n\n    ③环境功能（缓冲净化污染物）\n\n    ④工程功能（建筑地基）\n\n    ⑤社会功能（人类生存依赖的资源）\n\n  5. 土壤与各圈层的关系  \n\n    与大气圈：进行水、热、气的平衡交换，生物固氮。\n\n    与水圈：承接降水，参与水循环。\n\n    与生物圈：植物扎根的基地，微生物分解的场所。\n\n    与岩石圈：岩石风化释放矿质元素。\n\n  6. 土壤污染的四大特性  \n\n    ①隐蔽性 ②潜伏性 ③不可逆性 ④长期性","note":null},{"id":"soil-science-2","subject":"土壤学","number":2,"title":"土壤矿物质","unit":"卡","minutes":5,"html":"<h3>第18组 · 原生矿物与次生矿物<\/h3>\n<p><strong>1. 矿物按来源分类<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>定义<\/th><th>代表<\/th><\/tr><\/thead><tbody><tr><td>原生矿物<\/td><td>直接来源于母岩，未改变化学组成和结晶结构<\/td><td>石英、长石、云母<\/td><\/tr><tr><td>次生矿物<\/td><td>由原生矿物风化分解转化而来<\/td><td>粘土矿物（高岭石、蒙脱石等）<\/td><\/tr><\/tbody><\/table><\/div>\n<h3>第19组 · 同晶替代<\/h3>\n<p><strong>2. 同晶替代（2015/2016/2022年名词解释）<\/strong><\/p>\n<ul>\n<li>定义：组成矿物的中心离子被<strong>半径和配位性质相近，电价可以不同<\/strong>的离子所替代，而<strong>晶格构造保持不变<\/strong>的现象。<\/li>\n<\/ul>\n<ul>\n<li>结果：产生<strong>永久电荷<\/strong>（以<strong>负电荷<\/strong>为主）。<\/li>\n<\/ul>\n<ul>\n<li>意义：使土壤具有吸附<strong>阳离子<\/strong>的能力，是土壤<strong>保肥性<\/strong>的重要来源。<\/li>\n<\/ul>\n<ul>\n<li>同晶替代越普遍 → 土壤所带负电荷越多 → 保肥能力越强。<\/li>\n<\/ul>\n<h3>第20组 · 三种主要粘土矿物<\/h3>\n<p><strong>3. 三种粘土矿物的对比<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th><\/th><th>高岭石<\/th><th>蒙脱石<\/th><th>伊利石<\/th><\/tr><\/thead><tbody><tr><td>晶层类型<\/td><td>1:1型<\/td><td>2:1型<\/td><td>2:1型<\/td><\/tr><tr><td>膨胀性<\/td><td>非膨胀性<\/td><td>膨胀性大<\/td><td>非膨胀性<\/td><\/tr><tr><td>电荷数量<\/td><td>电荷少<\/td><td>电荷多<\/td><td>电荷中等<\/td><\/tr><tr><td>分布<\/td><td>南方酸性土壤<\/td><td>北方土壤<\/td><td>北方干旱地区<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>4. 高岭石 vs 蒙脱石对比<\/strong><\/p>\n<ul>\n<li>晶层结构：高岭石<strong>1:1型<\/strong> vs 蒙脱石<strong>2:1型<\/strong>。<\/li>\n<\/ul>\n<ul>\n<li>膨胀性：高岭石<strong>非膨胀性<\/strong> vs 蒙脱石<strong>膨胀性大<\/strong>。<\/li>\n<\/ul>\n<ul>\n<li>电荷数量：高岭石<strong>电荷少<\/strong> vs 蒙脱石<strong>电荷多<\/strong>（同晶替代普遍）。<\/li>\n<\/ul>\n<ul>\n<li>保肥能力：高岭石<strong>弱<\/strong> vs 蒙脱石<strong>强<\/strong>。<\/li>\n<\/ul>\n<p><strong>5. 硅氧四面体和铝氧八面体<\/strong><\/p>\n<ul>\n<li>层状硅酸盐粘土矿物的基本结构单位是<strong>硅氧四面体<\/strong>和<strong>铝氧八面体<\/strong>。<\/li>\n<\/ul>\n<ul>\n<li>硅氧四面体：1个硅离子 + 4个氧离子。<\/li>\n<\/ul>\n<ul>\n<li>铝氧八面体：1个铝离子 + 6个氧离子。<\/li>\n<\/ul>","plain":"    第18组 · 原生矿物与次生矿物\n\n  1. 矿物按来源分类  \n\n  类型   定义   代表  \n  ---   ---   ---  \n  原生矿物   直接来源于母岩，未改变化学组成和结晶结构   石英、长石、云母  \n  次生矿物   由原生矿物风化分解转化而来   粘土矿物（高岭石、蒙脱石等）  \n\n    第19组 · 同晶替代\n\n  2. 同晶替代（2015/2016/2022年名词解释）  \n\n    定义：组成矿物的中心离子被  半径和配位性质相近，电价可以不同  的离子所替代，而  晶格构造保持不变  的现象。\n\n    结果：产生  永久电荷  （以  负电荷  为主）。\n\n    意义：使土壤具有吸附  阳离子  的能力，是土壤  保肥性  的重要来源。\n\n    同晶替代越普遍 → 土壤所带负电荷越多 → 保肥能力越强。\n\n    第20组 · 三种主要粘土矿物\n\n  3. 三种粘土矿物的对比  \n\n     高岭石   蒙脱石   伊利石  \n  ---   ---   ---   ---  \n  晶层类型   1:1型   2:1型   2:1型  \n  膨胀性   非膨胀性   膨胀性大   非膨胀性  \n  电荷数量   电荷少   电荷多   电荷中等  \n  分布   南方酸性土壤   北方土壤   北方干旱地区  \n\n  4. 高岭石 vs 蒙脱石对比  \n\n    晶层结构：高岭石  1:1型   vs 蒙脱石  2:1型  。\n\n    膨胀性：高岭石  非膨胀性   vs 蒙脱石  膨胀性大  。\n\n    电荷数量：高岭石  电荷少   vs 蒙脱石  电荷多  （同晶替代普遍）。\n\n    保肥能力：高岭石  弱   vs 蒙脱石  强  。\n\n  5. 硅氧四面体和铝氧八面体  \n\n    层状硅酸盐粘土矿物的基本结构单位是  硅氧四面体  和  铝氧八面体  。\n\n    硅氧四面体：1个硅离子 + 4个氧离子。\n\n    铝氧八面体：1个铝离子 + 6个氧离子。","note":"同晶替代的离子半径和配位性质相近，电价可以不同。电荷不平衡可产生负电荷或正电荷，土壤黏土矿物通常以负电荷为主。"},{"id":"soil-science-3","subject":"土壤学","number":3,"title":"土壤有机质","unit":"卡","minutes":6,"html":"<h3>第21组 · 有机质与腐殖质<\/h3>\n<p><strong>1. 土壤有机质的来源<\/strong><\/p>\n<ul>\n<li>基本来源：动植物残体。<\/li>\n<\/ul>\n<ul>\n<li>自然土壤：地面植被残落物和根系。<\/li>\n<\/ul>\n<ul>\n<li>农业土壤：作物根茬、秸秆还田、有机肥等。<\/li>\n<\/ul>\n<p><strong>2. 土壤腐殖质<\/strong><\/p>\n<ul>\n<li>定义：土壤中除未分解和半分解的动植物残体及微生物体以外的有机物质的总称。<\/li>\n<\/ul>\n<ul>\n<li>组成：非腐殖物质 + 腐殖物质。<\/li>\n<\/ul>\n<ul>\n<li>传统分组：胡敏酸（HA）、富里酸（FA）、胡敏素。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">胡敏酸（HA）：碱溶、酸不溶，分子量大，棕黑色。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">富里酸（FA）：酸碱都溶，分子量小，黄色。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">胡敏素：酸碱都不溶。<\/li>\n<\/ul>\n<h3>第22组 · 有机质的作用与分解<\/h3>\n<p><strong>3. 有机质在土壤肥力上的作用（21年论述真题）<\/strong><\/p>\n<ul>\n<li>①提供植物需要的养分（N、P、S等，通过矿化释放）。<\/li>\n<\/ul>\n<ul>\n<li>②改善土壤物理性质：促进团粒结构形成，改善通透性。<\/li>\n<\/ul>\n<ul>\n<li>③改善土壤化学性质：增强保肥性和缓冲性。<\/li>\n<\/ul>\n<ul>\n<li>④改善土壤生物性质：微生物生命活动的能源。<\/li>\n<\/ul>\n<p><strong>4. 影响有机质分解和转化的因素<\/strong><\/p>\n<ul>\n<li>①温度。<\/li>\n<\/ul>\n<ul>\n<li>②土壤水分和通气状况。<\/li>\n<\/ul>\n<ul>\n<li>③植物残体的特性（特别是C/N比）。<\/li>\n<\/ul>\n<ul>\n<li>④土壤酸碱性。<\/li>\n<\/ul>\n<ul>\n<li>C/N比 &gt; 25:1 → 微生物与作物争夺氮素；C/N比 &lt; 25:1 → 释放氮素供作物吸收。<\/li>\n<\/ul>\n<p><strong>5. 有机质的管理<\/strong><\/p>\n<ul>\n<li>增施有机肥、种植绿肥、秸秆还田、合理轮作。<\/li>\n<\/ul>\n<h3>第23组 · 胡敏酸与富里酸对比<\/h3>\n<p><strong>6. 胡敏酸 vs 富里酸<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th><\/th><th>胡敏酸（HA）<\/th><th>富里酸（FA）<\/th><\/tr><\/thead><tbody><tr><td>溶解性<\/td><td>碱溶、酸不溶<\/td><td>酸碱都溶<\/td><\/tr><tr><td>分子量<\/td><td>大<\/td><td>小<\/td><\/tr><tr><td>颜色<\/td><td>棕黑色<\/td><td>黄色<\/td><\/tr><tr><td>C/N比<\/td><td>高<\/td><td>低<\/td><\/tr><tr><td>酸性<\/td><td>弱<\/td><td>强<\/td><\/tr><\/tbody><\/table><\/div>","plain":"    第21组 · 有机质与腐殖质\n\n  1. 土壤有机质的来源  \n\n    基本来源：动植物残体。\n\n    自然土壤：地面植被残落物和根系。\n\n    农业土壤：作物根茬、秸秆还田、有机肥等。\n\n  2. 土壤腐殖质  \n\n    定义：土壤中除未分解和半分解的动植物残体及微生物体以外的有机物质的总称。\n\n    组成：非腐殖物质 + 腐殖物质。\n\n    传统分组：胡敏酸（HA）、富里酸（FA）、胡敏素。\n\n        胡敏酸（HA）：碱溶、酸不溶，分子量大，棕黑色。\n\n        富里酸（FA）：酸碱都溶，分子量小，黄色。\n\n        胡敏素：酸碱都不溶。\n\n    第22组 · 有机质的作用与分解\n\n  3. 有机质在土壤肥力上的作用（21年论述真题）  \n\n    ①提供植物需要的养分（N、P、S等，通过矿化释放）。\n\n    ②改善土壤物理性质：促进团粒结构形成，改善通透性。\n\n    ③改善土壤化学性质：增强保肥性和缓冲性。\n\n    ④改善土壤生物性质：微生物生命活动的能源。\n\n  4. 影响有机质分解和转化的因素  \n\n    ①温度。\n\n    ②土壤水分和通气状况。\n\n    ③植物残体的特性（特别是C/N比）。\n\n    ④土壤酸碱性。\n\n    C/N比 > 25:1 → 微生物与作物争夺氮素；C/N比 < 25:1 → 释放氮素供作物吸收。\n\n  5. 有机质的管理  \n\n    增施有机肥、种植绿肥、秸秆还田、合理轮作。\n\n    第23组 · 胡敏酸与富里酸对比\n\n  6. 胡敏酸 vs 富里酸  \n\n     胡敏酸（HA）   富里酸（FA）  \n  ---   ---   ---  \n  溶解性   碱溶、酸不溶   酸碱都溶  \n  分子量   大   小  \n  颜色   棕黑色   黄色  \n  C/N比   高   低  \n  酸性   弱   强  ","note":"C/N比约25:1是常见判断点，不同教材可能采用约25～30:1范围。"},{"id":"soil-science-4","subject":"土壤学","number":4,"title":"土壤水","unit":"卡","minutes":5,"html":"<h3>第23组 · 土壤水类型<\/h3>\n<p><strong>1. 土壤水的类型（按作用力划分，2015年填空原题）<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>类型<\/th><th>定义<\/th><th>有效性<\/th><\/tr><\/thead><tbody><tr><td>吸湿水<\/td><td>土粒吸附空气中水汽分子所保持的水<\/td><td>无效水<\/td><\/tr><tr><td>膜状水<\/td><td>吸湿水外围形成的液态水膜<\/td><td>部分有效<\/td><\/tr><tr><td>毛管水<\/td><td>毛管力保持的液态水<\/td><td>有效水（植物主要利用）<\/td><\/tr><tr><td>重力水<\/td><td>重力作用下向下流失的水<\/td><td>有效时间短，利用率低<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>2. 毛管水的两种类型<\/strong><\/p>\n<ul>\n<li>毛管悬着水：与地下水无关，由毛管力保持在上层土壤中。<\/li>\n<\/ul>\n<ul>\n<li>毛管上升水：与地下水有关，随毛管上升保持在土壤中。<\/li>\n<\/ul>\n<h3>第24组 · 水分常数与计算<\/h3>\n<p><strong>3. 两个关键水分常数（2015年填空原题）<\/strong><\/p>\n<ul>\n<li>田间持水量：毛管悬着水达到最大值时的土壤含水量 → 有效水的<strong>上限<\/strong>。<\/li>\n<\/ul>\n<ul>\n<li>凋萎系数：植物发生永久萎蔫时的土壤含水量 → 有效水的<strong>下限<\/strong>。<\/li>\n<\/ul>\n<ul>\n<li>土壤有效水含量 = 田间持水量 − 凋萎系数。<\/li>\n<\/ul>\n<p><strong>4. 其他水分常数<\/strong><\/p>\n<ul>\n<li>吸湿系数：吸湿水的最大含量。<\/li>\n<\/ul>\n<ul>\n<li>毛管持水量：毛管上升水达到最大量时的土壤含水量。<\/li>\n<\/ul>\n<ul>\n<li>饱和持水量：土壤孔隙全部充满水时的含水量。<\/li>\n<\/ul>\n<p><strong>5. 质量含水量计算（必拿分）<\/strong><\/p>\n<ul>\n<li>公式：质量含水量 = (鲜土重 − 烘干土重) / 烘干土重 × 100%。<\/li>\n<\/ul>\n<ul>\n<li>2015年真题：鲜土20g，烘干后15g → 质量含水量 = (20−15)/15 × 100% = <strong>33.33%<\/strong>。<\/li>\n<\/ul>\n<p><strong>6. 土壤孔隙度计算<\/strong><\/p>\n<ul>\n<li>公式：孔隙度 = (1 − 容重/密度) × 100%。<\/li>\n<\/ul>\n<ul>\n<li>2015年真题：容重1.325，密度2.65 → 孔隙度 = (1 − 1.325/2.65) × 100% = <strong>50%<\/strong>。<\/li>\n<\/ul>","plain":"    第23组 · 土壤水类型\n\n  1. 土壤水的类型（按作用力划分，2015年填空原题）  \n\n  类型   定义   有效性  \n  ---   ---   ---  \n  吸湿水   土粒吸附空气中水汽分子所保持的水   无效水  \n  膜状水   吸湿水外围形成的液态水膜   部分有效  \n  毛管水   毛管力保持的液态水   有效水（植物主要利用）  \n  重力水   重力作用下向下流失的水   有效时间短，利用率低  \n\n  2. 毛管水的两种类型  \n\n    毛管悬着水：与地下水无关，由毛管力保持在上层土壤中。\n\n    毛管上升水：与地下水有关，随毛管上升保持在土壤中。\n\n    第24组 · 水分常数与计算\n\n  3. 两个关键水分常数（2015年填空原题）  \n\n    田间持水量：毛管悬着水达到最大值时的土壤含水量 → 有效水的  上限  。\n\n    凋萎系数：植物发生永久萎蔫时的土壤含水量 → 有效水的  下限  。\n\n    土壤有效水含量 = 田间持水量 − 凋萎系数。\n\n  4. 其他水分常数  \n\n    吸湿系数：吸湿水的最大含量。\n\n    毛管持水量：毛管上升水达到最大量时的土壤含水量。\n\n    饱和持水量：土壤孔隙全部充满水时的含水量。\n\n  5. 质量含水量计算（必拿分）  \n\n    公式：质量含水量 = (鲜土重 − 烘干土重) / 烘干土重 × 100%。\n\n    2015年真题：鲜土20g，烘干后15g → 质量含水量 = (20−15)/15 × 100% =   33.33%  。\n\n  6. 土壤孔隙度计算  \n\n    公式：孔隙度 = (1 − 容重/密度) × 100%。\n\n    2015年真题：容重1.325，密度2.65 → 孔隙度 = (1 − 1.325/2.65) × 100% =   50%  。","note":null},{"id":"soil-science-5","subject":"土壤学","number":5,"title":"土壤空气与热量","unit":"卡","minutes":5,"html":"<h3>第25组 · 土壤空气<\/h3>\n<p><strong>1. 土壤空气组成特点<\/strong><\/p>\n<ul>\n<li>CO₂含量高于大气（微生物和根系呼吸产生）。<\/li>\n<\/ul>\n<ul>\n<li>O₂含量低于大气。<\/li>\n<\/ul>\n<ul>\n<li>水汽含量一般高于大气。<\/li>\n<\/ul>\n<ul>\n<li>含较多还原性气体（通气不良时产生CH₄、H₂S等）。<\/li>\n<\/ul>\n<p><strong>2. 土壤空气与大气交换机制（2016年填空原题）<\/strong><\/p>\n<ul>\n<li>①<strong>对流<\/strong>：由总压力梯度推动的气体整体流动。<\/li>\n<\/ul>\n<ul>\n<li>②<strong>扩散<\/strong>：由气体浓度差引起的分子扩散运动（<strong>是土壤与大气交换的主要机制<\/strong>）。<\/li>\n<\/ul>\n<h3>第26组 · 土壤热量<\/h3>\n<p><strong>3. 土壤热量来源（2015年填空原题）<\/strong><\/p>\n<ul>\n<li>①太阳辐射能（最主要）。<\/li>\n<\/ul>\n<ul>\n<li>②生物热（微生物分解有机物释放）。<\/li>\n<\/ul>\n<ul>\n<li>③地热（来自地球内部）。<\/li>\n<\/ul>\n<p><strong>4. 土壤热容量（名词解释）<\/strong><\/p>\n<ul>\n<li>定义：单位质量或容积的土壤每升高或降低1℃所需要或放出的热量。<\/li>\n<\/ul>\n<ul>\n<li>含水量高的土壤热容量大（升温慢）。<\/li>\n<\/ul>\n<h3>第27组 · 冷性土 vs 暖性土（2017年简答）<\/h3>\n<p><strong>5. 冷性土与暖性土对比<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th><\/th><th>冷性土（粘质土）<\/th><th>暖性土（砂质土）<\/th><\/tr><\/thead><tbody><tr><td>颗粒<\/td><td>细<\/td><td>粗<\/td><\/tr><tr><td>含水量<\/td><td>多<\/td><td>少<\/td><\/tr><tr><td>热容量<\/td><td>大<\/td><td>小<\/td><\/tr><tr><td>升温速度<\/td><td>慢<\/td><td>快<\/td><\/tr><tr><td>发苗特点<\/td><td>发苗迟缓<\/td><td>发苗快<\/td><\/tr><\/tbody><\/table><\/div>","plain":"    第25组 · 土壤空气\n\n  1. 土壤空气组成特点  \n\n    CO₂含量高于大气（微生物和根系呼吸产生）。\n\n    O₂含量低于大气。\n\n    水汽含量一般高于大气。\n\n    含较多还原性气体（通气不良时产生CH₄、H₂S等）。\n\n  2. 土壤空气与大气交换机制（2016年填空原题）  \n\n    ①  对流  ：由总压力梯度推动的气体整体流动。\n\n    ②  扩散  ：由气体浓度差引起的分子扩散运动（  是土壤与大气交换的主要机制  ）。\n\n    第26组 · 土壤热量\n\n  3. 土壤热量来源（2015年填空原题）  \n\n    ①太阳辐射能（最主要）。\n\n    ②生物热（微生物分解有机物释放）。\n\n    ③地热（来自地球内部）。\n\n  4. 土壤热容量（名词解释）  \n\n    定义：单位质量或容积的土壤每升高或降低1℃所需要或放出的热量。\n\n    含水量高的土壤热容量大（升温慢）。\n\n    第27组 · 冷性土 vs 暖性土（2017年简答）\n\n  5. 冷性土与暖性土对比  \n\n     冷性土（粘质土）   暖性土（砂质土）  \n  ---   ---   ---  \n  颗粒   细   粗  \n  含水量   多   少  \n  热容量   大   小  \n  升温速度   慢   快  \n  发苗特点   发苗迟缓   发苗快  ","note":null},{"id":"soil-science-6","subject":"土壤学","number":6,"title":"质地与结构","unit":"卡","minutes":5,"html":"<h3>第21组 · 土壤质地<\/h3>\n<p><strong>1. 土壤质地三类<\/strong><\/p>\n<ul>\n<li>砂土、壤土、粘土。<\/li>\n<\/ul>\n<p><strong>2. 砂质土 vs 粘质土对比（简答核心）<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>对比项<\/th><th>砂质土<\/th><th>粘质土<\/th><\/tr><\/thead><tbody><tr><td>颗粒<\/td><td>粗<\/td><td>细<\/td><\/tr><tr><td>孔隙<\/td><td>大<\/td><td>小<\/td><\/tr><tr><td>保水保肥<\/td><td>弱（易漏水漏肥）<\/td><td>强<\/td><\/tr><tr><td>通气性<\/td><td>好<\/td><td>差<\/td><\/tr><tr><td>温度变化<\/td><td>升温快，降温快（暖性土）<\/td><td>升温慢，降温慢（冷性土）<\/td><\/tr><tr><td>发苗特点<\/td><td>发小苗不发老苗<\/td><td>发老苗不发小苗<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>3. 不同质地土壤的改良<\/strong><\/p>\n<ul>\n<li>客土法（砂掺粘或粘掺砂）。<\/li>\n<\/ul>\n<ul>\n<li>增施有机肥，改善土壤结构。<\/li>\n<\/ul>\n<h3>第22组 · 团粒结构<\/h3>\n<p><strong>4. 团粒结构的定义<\/strong><\/p>\n<ul>\n<li>土粒胶结成粒状或小团块状，近似球形，自小米粒至蚕豆粒般大。<\/li>\n<\/ul>\n<p><strong>5. 团粒结构的四大肥力意义<\/strong><\/p>\n<ul>\n<li>①协调水气矛盾：团粒间大孔隙通气，团粒内小孔隙保水。<\/li>\n<\/ul>\n<ul>\n<li>②协调保肥与供肥：表面好气分解释放养分，内部嫌气保存养分。<\/li>\n<\/ul>\n<ul>\n<li>③稳定土温：水多热容量大，土温变幅小。<\/li>\n<\/ul>\n<ul>\n<li>④改善耕性：疏松多孔，根系伸展阻力小。<\/li>\n<\/ul>\n<p><strong>得分句<\/strong>：团粒结构是肥沃土壤的标志性结构形态。<\/p>\n<p><strong>6. 土壤结构体类型<\/strong><\/p>\n<ul>\n<li>块状、核状、柱状、棱柱状、片状、团粒状（团粒状是唯一优良的）。<\/li>\n<\/ul>","plain":"    第21组 · 土壤质地\n\n  1. 土壤质地三类  \n\n    砂土、壤土、粘土。\n\n  2. 砂质土 vs 粘质土对比（简答核心）  \n\n  对比项   砂质土   粘质土  \n  ---   ---   ---  \n  颗粒   粗   细  \n  孔隙   大   小  \n  保水保肥   弱（易漏水漏肥）   强  \n  通气性   好   差  \n  温度变化   升温快，降温快（暖性土）   升温慢，降温慢（冷性土）  \n  发苗特点   发小苗不发老苗   发老苗不发小苗  \n\n  3. 不同质地土壤的改良  \n\n    客土法（砂掺粘或粘掺砂）。\n\n    增施有机肥，改善土壤结构。\n\n    第22组 · 团粒结构\n\n  4. 团粒结构的定义  \n\n    土粒胶结成粒状或小团块状，近似球形，自小米粒至蚕豆粒般大。\n\n  5. 团粒结构的四大肥力意义  \n\n    ①协调水气矛盾：团粒间大孔隙通气，团粒内小孔隙保水。\n\n    ②协调保肥与供肥：表面好气分解释放养分，内部嫌气保存养分。\n\n    ③稳定土温：水多热容量大，土温变幅小。\n\n    ④改善耕性：疏松多孔，根系伸展阻力小。\n\n  得分句  ：团粒结构是肥沃土壤的标志性结构形态。\n\n  6. 土壤结构体类型  \n\n    块状、核状、柱状、棱柱状、片状、团粒状（团粒状是唯一优良的）。","note":null},{"id":"soil-science-7","subject":"土壤学","number":7,"title":"胶体与阳离子交换","unit":"卡","minutes":6,"html":"<h3>第23组 · 土壤胶体与电荷<\/h3>\n<p><strong>1. 土壤胶体的类型<\/strong><\/p>\n<ul>\n<li>①无机胶体（粘土矿物）<\/li>\n<\/ul>\n<ul>\n<li>②有机胶体（腐殖质）<\/li>\n<\/ul>\n<ul>\n<li>③有机无机复合胶体<\/li>\n<\/ul>\n<p><strong>2. 永久电荷 vs 可变电荷（2021年名词解释）<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th><\/th><th>永久电荷<\/th><th>可变电荷<\/th><\/tr><\/thead><tbody><tr><td>来源<\/td><td>矿物晶格内部离子的同晶替代<\/td><td>腐殖质、氧化物等表面功能团解离<\/td><\/tr><tr><td>影响因素<\/td><td>不受pH和电解质浓度影响<\/td><td>随pH变化而变化<\/td><\/tr><\/tbody><\/table><\/div>\n<h3>第24组 · 阳离子交换（核心）<\/h3>\n<p><strong>3. 阳离子交换量 CEC（2015年名词解释）<\/strong><\/p>\n<ul>\n<li>定义：土壤胶体所能吸附的各种阳离子的总量，单位cmol/kg。<\/li>\n<\/ul>\n<ul>\n<li>CEC是衡量土壤保肥能力的指标：CEC越大 → 保肥能力越强。<\/li>\n<\/ul>\n<ul>\n<li>有机胶体CEC &gt; 无机胶体CEC；2:1型粘土 &gt; 1:1型粘土。<\/li>\n<\/ul>\n<p><strong>4. 盐基饱和度（2015年名词解释）<\/strong><\/p>\n<ul>\n<li>公式：盐基饱和度 = 交换性盐基离子总量 / CEC × 100%。<\/li>\n<\/ul>\n<ul>\n<li>盐基饱和度高的土壤 → 中性或碱性。<\/li>\n<\/ul>\n<ul>\n<li>盐基饱和度低的土壤 → 酸性。<\/li>\n<\/ul>\n<p><strong>5. 土壤中的离子分类<\/strong><\/p>\n<ul>\n<li>盐基离子：Ca²⁺、Mg²⁺、K⁺、Na⁺、NH₄⁺。<\/li>\n<\/ul>\n<ul>\n<li>致酸离子：H⁺、Al³⁺。<\/li>\n<\/ul>\n<p><strong>6. 南方酸性红壤贡献最大的交换性阳离子<\/strong><\/p>\n<ul>\n<li>是Al³⁺（不是H⁺）。<\/li>\n<\/ul>\n<h3>第25组 · 阳离子交换作用特点与影响因素<\/h3>\n<p><strong>7. 阳离子交换作用的特点<\/strong><\/p>\n<ul>\n<li>①可逆反应，处于动态平衡。<\/li>\n<\/ul>\n<ul>\n<li>②等价交换。<\/li>\n<\/ul>\n<ul>\n<li>③服从质量作用定律。<\/li>\n<\/ul>\n<p><strong>8. 影响阳离子交换量（CEC）的因素<\/strong><\/p>\n<ul>\n<li>①胶体类型（有机胶体 &gt; 无机胶体；2:1型 &gt; 1:1型）。<\/li>\n<\/ul>\n<ul>\n<li>②土壤质地（质地越粘重，CEC越高）。<\/li>\n<\/ul>\n<ul>\n<li>③土壤pH（pH升高，可变负电荷增加，CEC增大）。<\/li>\n<\/ul>\n<p><strong>9. 影响交换性阳离子有效度的因素<\/strong><\/p>\n<ul>\n<li>①离子饱和度：饱和度越高，有效度越大。<\/li>\n<\/ul>\n<ul>\n<li>②互补离子效应：互补离子被胶体吸附力越强，该离子有效度越高。<\/li>\n<\/ul>\n<ul>\n<li>③粘土矿物类型：高岭石吸附的阳离子有效性高于蒙脱石。<\/li>\n<\/ul>","plain":"    第23组 · 土壤胶体与电荷\n\n  1. 土壤胶体的类型  \n\n    ①无机胶体（粘土矿物）\n\n    ②有机胶体（腐殖质）\n\n    ③有机无机复合胶体\n\n  2. 永久电荷 vs 可变电荷（2021年名词解释）  \n\n     永久电荷   可变电荷  \n  ---   ---   ---  \n  来源   矿物晶格内部离子的同晶替代   腐殖质、氧化物等表面功能团解离  \n  影响因素   不受pH和电解质浓度影响   随pH变化而变化  \n\n    第24组 · 阳离子交换（核心）\n\n  3. 阳离子交换量 CEC（2015年名词解释）  \n\n    定义：土壤胶体所能吸附的各种阳离子的总量，单位cmol/kg。\n\n    CEC是衡量土壤保肥能力的指标：CEC越大 → 保肥能力越强。\n\n    有机胶体CEC > 无机胶体CEC；2:1型粘土 > 1:1型粘土。\n\n  4. 盐基饱和度（2015年名词解释）  \n\n    公式：盐基饱和度 = 交换性盐基离子总量 / CEC × 100%。\n\n    盐基饱和度高的土壤 → 中性或碱性。\n\n    盐基饱和度低的土壤 → 酸性。\n\n  5. 土壤中的离子分类  \n\n    盐基离子：Ca²⁺、Mg²⁺、K⁺、Na⁺、NH₄⁺。\n\n    致酸离子：H⁺、Al³⁺。\n\n  6. 南方酸性红壤贡献最大的交换性阳离子  \n\n    是Al³⁺（不是H⁺）。\n\n    第25组 · 阳离子交换作用特点与影响因素\n\n  7. 阳离子交换作用的特点  \n\n    ①可逆反应，处于动态平衡。\n\n    ②等价交换。\n\n    ③服从质量作用定律。\n\n  8. 影响阳离子交换量（CEC）的因素  \n\n    ①胶体类型（有机胶体 > 无机胶体；2:1型 > 1:1型）。\n\n    ②土壤质地（质地越粘重，CEC越高）。\n\n    ③土壤pH（pH升高，可变负电荷增加，CEC增大）。\n\n  9. 影响交换性阳离子有效度的因素  \n\n    ①离子饱和度：饱和度越高，有效度越大。\n\n    ②互补离子效应：互补离子被胶体吸附力越强，该离子有效度越高。\n\n    ③粘土矿物类型：高岭石吸附的阳离子有效性高于蒙脱石。","note":null},{"id":"soil-science-8","subject":"土壤学","number":8,"title":"土壤酸碱性","unit":"卡","minutes":5,"html":"<h3>第19组 · 土壤酸碱性<\/h3>\n<p><strong>1. 活性酸 vs 潜性酸<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th><\/th><th>活性酸<\/th><th>潜性酸<\/th><\/tr><\/thead><tbody><tr><td>定义<\/td><td>土壤溶液中游离的H⁺直接表现的酸度<\/td><td>吸附在胶体表面的交换性H⁺和Al³⁺，被交换进入溶液后才表现酸性<\/td><\/tr><tr><td>指标类型<\/td><td>强度指标（pH）<\/td><td>容量指标<\/td><\/tr><tr><td>关系<\/td><td>活性酸是潜性酸的表现形式，潜性酸是活性酸的储备库<\/td><td><\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>2. 土壤酸化的两大来源<\/strong><\/p>\n<ul>\n<li>①<strong>H⁺的来源<\/strong>：水的解离、碳酸解离、有机酸解离、酸雨、其他无机酸。<\/li>\n<\/ul>\n<ul>\n<li>②<strong>Al³⁺的活化<\/strong>：H⁺进入土壤后破坏粘土矿物晶格，释放Al³⁺，Al³⁺水解产生更多H⁺。<\/li>\n<\/ul>\n<ul>\n<li><strong>一句话<\/strong>：南方土壤酸性强，是因为高温多雨 → 淋溶作用强 → 盐基离子被淋失 → H⁺和Al³⁺占据胶体表面 → 土壤酸化。<\/li>\n<\/ul>\n<p><strong>3. 石灰性土壤的pH<\/strong><\/p>\n<ul>\n<li>石灰性土壤的pH一般为 <strong>7.5 ~ 8.5<\/strong>。<\/li>\n<\/ul>\n<p><strong>4. 影响土壤酸度的因素<\/strong><\/p>\n<ul>\n<li>①<strong>盐基饱和度<\/strong>：饱和度越高，pH越高。<\/li>\n<\/ul>\n<ul>\n<li>②<strong>土壤空气中CO₂分压<\/strong>：CO₂越高，pH越低。<\/li>\n<\/ul>\n<ul>\n<li>③<strong>土壤水分含量<\/strong>：含水量越高，pH越高（稀释效应）。<\/li>\n<\/ul>\n<ul>\n<li>④<strong>土壤氧化还原条件<\/strong>：淹水还原使酸性土pH升高，碱性土pH降低。<\/li>\n<\/ul>\n<p><strong>5. 土壤缓冲性的三大机制<\/strong><\/p>\n<ul>\n<li>①<strong>土壤胶体的阳离子交换作用<\/strong>：胶体吸附的阳离子与溶液中的H⁺/OH⁻交换。<\/li>\n<\/ul>\n<ul>\n<li>②<strong>弱酸及其盐类的存在<\/strong>：碳酸、硅酸、胡敏酸等构成缓冲系统。<\/li>\n<\/ul>\n<ul>\n<li>③<strong>两性物质的存在<\/strong>：蛋白质、氨基酸等既可中和酸也可中和碱。<\/li>\n<\/ul>","plain":"    第19组 · 土壤酸碱性\n\n  1. 活性酸 vs 潜性酸  \n\n     活性酸   潜性酸  \n  ---   ---   ---  \n  定义   土壤溶液中游离的H⁺直接表现的酸度   吸附在胶体表面的交换性H⁺和Al³⁺，被交换进入溶液后才表现酸性  \n  指标类型   强度指标（pH）   容量指标  \n  关系   活性酸是潜性酸的表现形式，潜性酸是活性酸的储备库     \n\n  2. 土壤酸化的两大来源  \n\n    ①  H⁺的来源  ：水的解离、碳酸解离、有机酸解离、酸雨、其他无机酸。\n\n    ②  Al³⁺的活化  ：H⁺进入土壤后破坏粘土矿物晶格，释放Al³⁺，Al³⁺水解产生更多H⁺。\n\n      一句话  ：南方土壤酸性强，是因为高温多雨 → 淋溶作用强 → 盐基离子被淋失 → H⁺和Al³⁺占据胶体表面 → 土壤酸化。\n\n  3. 石灰性土壤的pH  \n\n    石灰性土壤的pH一般为   7.5 ~ 8.5  。\n\n  4. 影响土壤酸度的因素  \n\n    ①  盐基饱和度  ：饱和度越高，pH越高。\n\n    ②  土壤空气中CO₂分压  ：CO₂越高，pH越低。\n\n    ③  土壤水分含量  ：含水量越高，pH越高（稀释效应）。\n\n    ④  土壤氧化还原条件  ：淹水还原使酸性土pH升高，碱性土pH降低。\n\n  5. 土壤缓冲性的三大机制  \n\n    ①  土壤胶体的阳离子交换作用  ：胶体吸附的阳离子与溶液中的H⁺/OH⁻交换。\n\n    ②  弱酸及其盐类的存在  ：碳酸、硅酸、胡敏酸等构成缓冲系统。\n\n    ③  两性物质的存在  ：蛋白质、氨基酸等既可中和酸也可中和碱。","note":null},{"id":"soil-science-9","subject":"土壤学","number":9,"title":"养分与氮磷钾循环","unit":"卡","minutes":5,"html":"<h3>第20组 · 土壤氮素<\/h3>\n<p><strong>1. 土壤氮素的来源<\/strong><\/p>\n<ul>\n<li>①生物固氮（共生固氮、自生固氮、联合固氮）。<\/li>\n<\/ul>\n<ul>\n<li>②降水。<\/li>\n<\/ul>\n<ul>\n<li>③灌水。<\/li>\n<\/ul>\n<ul>\n<li>④施肥（有机肥、无机化肥）。<\/li>\n<\/ul>\n<p><strong>2. 土壤氮素的形态<\/strong><\/p>\n<ul>\n<li>有机态氮（占95%以上）：腐殖质、蛋白质、氨基酸。<\/li>\n<\/ul>\n<ul>\n<li>无机态氮：铵态氮（NH₄⁺）、硝态氮（NO₃⁻）、亚硝态氮（NO₂⁻）。<\/li>\n<\/ul>\n<ul>\n<li>水田：铵态氮为主。<\/li>\n<\/ul>\n<ul>\n<li>旱地：硝态氮为主。<\/li>\n<\/ul>\n<p><strong>3. 土壤氮素的转化<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>过程<\/th><th>定义<\/th><th>条件<\/th><\/tr><\/thead><tbody><tr><td>氨化作用<\/td><td>有机氮 → NH₄⁺<\/td><td>微生物分解<\/td><\/tr><tr><td>硝化作用<\/td><td>NH₄⁺ → NO₂⁻ → NO₃⁻<\/td><td>好氧（亚硝化细菌、硝化细菌）<\/td><\/tr><tr><td>反硝化作用<\/td><td>NO₃⁻ → N₂<\/td><td>厌氧（反硝化细菌）<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>4. 氮的损失途径<\/strong><\/p>\n<ul>\n<li>①淋失（NO₃⁻易流失）。<\/li>\n<\/ul>\n<ul>\n<li>②反硝化（NO₃⁻ → N₂）。<\/li>\n<\/ul>\n<ul>\n<li>③氨挥发（NH₃挥发到大气）。<\/li>\n<\/ul>\n<h3>第21组 · 土壤磷素与钾素<\/h3>\n<p><strong>5. 土壤磷素的形态<\/strong><\/p>\n<ul>\n<li>无机磷（矿物态、吸附态、水溶性）。<\/li>\n<\/ul>\n<ul>\n<li>有机磷。<\/li>\n<\/ul>\n<ul>\n<li>地域差异：<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">南方酸性土壤：磷酸铁、磷酸铝为主。<\/li>\n<\/ul>\n<ul>\n<li class=\"nested\">北方石灰性土壤：磷酸钙为主。<\/li>\n<\/ul>\n<p><strong>6. 磷的固定<\/strong><\/p>\n<ul>\n<li>可溶性磷酸盐 → 难溶性磷酸盐（有效性降低）。<\/li>\n<\/ul>\n<p><strong>7. 土壤钾素的四种形态<\/strong><\/p>\n<div class='table-wrap'><table><thead><tr><th>形态<\/th><th>特点<\/th><\/tr><\/thead><tbody><tr><td>矿物钾<\/td><td>占90%以上，难利用<\/td><\/tr><tr><td>非交换性钾<\/td><td>缓效<\/td><\/tr><tr><td>交换性钾<\/td><td>速效<\/td><\/tr><tr><td>水溶性钾<\/td><td>速效<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>8. 钾的固定<\/strong><\/p>\n<ul>\n<li>交换性钾陷入2:1型粘土矿物的晶层间，变成非交换性钾（缓效）。<\/li>\n<\/ul>\n<h3>第22组 · 土壤呼吸<\/h3>\n<p><strong>9. 土壤呼吸（名词解释）<\/strong><\/p>\n<ul>\n<li>定义：土壤CO₂向大气扩散的现象。<\/li>\n<\/ul>\n<ul>\n<li>反映：土壤微生物活性和根系呼吸强度。<\/li>\n<\/ul>\n<ul>\n<li>意义：是土壤肥力的综合指标。<\/li>\n<\/ul>","plain":"    第20组 · 土壤氮素\n\n  1. 土壤氮素的来源  \n\n    ①生物固氮（共生固氮、自生固氮、联合固氮）。\n\n    ②降水。\n\n    ③灌水。\n\n    ④施肥（有机肥、无机化肥）。\n\n  2. 土壤氮素的形态  \n\n    有机态氮（占95%以上）：腐殖质、蛋白质、氨基酸。\n\n    无机态氮：铵态氮（NH₄⁺）、硝态氮（NO₃⁻）、亚硝态氮（NO₂⁻）。\n\n    水田：铵态氮为主。\n\n    旱地：硝态氮为主。\n\n  3. 土壤氮素的转化  \n\n  过程   定义   条件  \n  ---   ---   ---  \n  氨化作用   有机氮 → NH₄⁺   微生物分解  \n  硝化作用   NH₄⁺ → NO₂⁻ → NO₃⁻   好氧（亚硝化细菌、硝化细菌）  \n  反硝化作用   NO₃⁻ → N₂   厌氧（反硝化细菌）  \n\n  4. 氮的损失途径  \n\n    ①淋失（NO₃⁻易流失）。\n\n    ②反硝化（NO₃⁻ → N₂）。\n\n    ③氨挥发（NH₃挥发到大气）。\n\n    第21组 · 土壤磷素与钾素\n\n  5. 土壤磷素的形态  \n\n    无机磷（矿物态、吸附态、水溶性）。\n\n    有机磷。\n\n    地域差异：\n\n        南方酸性土壤：磷酸铁、磷酸铝为主。\n\n        北方石灰性土壤：磷酸钙为主。\n\n  6. 磷的固定  \n\n    可溶性磷酸盐 → 难溶性磷酸盐（有效性降低）。\n\n  7. 土壤钾素的四种形态  \n\n  形态   特点  \n  ---   ---  \n  矿物钾   占90%以上，难利用  \n  非交换性钾   缓效  \n  交换性钾   速效  \n  水溶性钾   速效  \n\n  8. 钾的固定  \n\n    交换性钾陷入2:1型粘土矿物的晶层间，变成非交换性钾（缓效）。\n\n    第22组 · 土壤呼吸\n\n  9. 土壤呼吸（名词解释）  \n\n    定义：土壤CO₂向大气扩散的现象。\n\n    反映：土壤微生物活性和根系呼吸强度。\n\n    意义：是土壤肥力的综合指标。","note":null},{"id":"soil-science-10","subject":"土壤学","number":10,"title":"污染、退化与土壤质量","unit":"卡","minutes":5,"html":"<h3>第20组 · 土壤污染<\/h3>\n<p><strong>1. 土壤污染定义<\/strong><\/p>\n<ul>\n<li>人类活动产生的有毒有害物质进入土壤，积累速度和数量超过土壤自净能力，导致土壤物理、化学和生物特性恶化，影响作物生长和产品质量的现象。<\/li>\n<\/ul>\n<p><strong>2. 土壤污染四大特性<\/strong><\/p>\n<ul>\n<li>隐蔽性、潜伏性、不可逆性、长期性。<\/li>\n<\/ul>\n<p><strong>3. 土壤背景值<\/strong><\/p>\n<ul>\n<li>未受人类活动影响的土壤本身的化学元素组成和含量。<\/li>\n<\/ul>\n<p><strong>4. 土壤自净作用<\/strong><\/p>\n<ul>\n<li>土壤通过物理、化学和生物作用，降低或消除污染物毒性的能力。<\/li>\n<\/ul>\n<ul>\n<li>类型：物理自净、化学自净、生物自净。<\/li>\n<\/ul>\n<p><strong>5. 土壤环境容量<\/strong><\/p>\n<ul>\n<li>土壤环境单元一定时限内遵循环境质量标准，保证农产品产量和质量，同时不使环境污染时，所能允许容纳的污染物的最大数量或负荷量。<\/li>\n<\/ul>\n<h3>第21组 · 土壤污染物与危害<\/h3>\n<p><strong>6. 重金属污染<\/strong><\/p>\n<ul>\n<li>汞、镉、铅、铬等。<\/li>\n<\/ul>\n<ul>\n<li>危害：抑制农作物生长发育，破坏细胞膜，影响酶活性，降低光合和呼吸，导致减产。<\/li>\n<\/ul>\n<p><strong>7. 农药和有机污染物<\/strong><\/p>\n<ul>\n<li>影响土壤生物，可通过生物富集。<\/li>\n<\/ul>\n<p><strong>8. 固体废弃物和放射性污染<\/strong><\/p>\n<ul>\n<li>直接毒害或改变土壤性质。<\/li>\n<\/ul>\n<h3>第22组 · 土壤退化与防治<\/h3>\n<p><strong>9. 土壤退化定义<\/strong><\/p>\n<ul>\n<li>在自然环境和人类开发利用共同作用下，土壤质量和生产力下降的过程。<\/li>\n<\/ul>\n<p><strong>10. 主要类型<\/strong><\/p>\n<ul>\n<li>沙化、盐渍化、流失、污染、肥力衰退。<\/li>\n<\/ul>\n<p><strong>11. 土壤沙化防治措施<\/strong><\/p>\n<ul>\n<li>①针对不同地区制定相应防治措施（控制放牧、合理用水）。<\/li>\n<\/ul>\n<ul>\n<li>②控制人口增长，转移剩余劳动力。<\/li>\n<\/ul>\n<ul>\n<li>③生物措施+工程措施（草方格固沙、滴灌造林）。<\/li>\n<\/ul>\n<ul>\n<li>④推动农业可持续发展。<\/li>\n<\/ul>","plain":"    第20组 · 土壤污染\n\n  1. 土壤污染定义  \n\n    人类活动产生的有毒有害物质进入土壤，积累速度和数量超过土壤自净能力，导致土壤物理、化学和生物特性恶化，影响作物生长和产品质量的现象。\n\n  2. 土壤污染四大特性  \n\n    隐蔽性、潜伏性、不可逆性、长期性。\n\n  3. 土壤背景值  \n\n    未受人类活动影响的土壤本身的化学元素组成和含量。\n\n  4. 土壤自净作用  \n\n    土壤通过物理、化学和生物作用，降低或消除污染物毒性的能力。\n\n    类型：物理自净、化学自净、生物自净。\n\n  5. 土壤环境容量  \n\n    土壤环境单元一定时限内遵循环境质量标准，保证农产品产量和质量，同时不使环境污染时，所能允许容纳的污染物的最大数量或负荷量。\n\n    第21组 · 土壤污染物与危害\n\n  6. 重金属污染  \n\n    汞、镉、铅、铬等。\n\n    危害：抑制农作物生长发育，破坏细胞膜，影响酶活性，降低光合和呼吸，导致减产。\n\n  7. 农药和有机污染物  \n\n    影响土壤生物，可通过生物富集。\n\n  8. 固体废弃物和放射性污染  \n\n    直接毒害或改变土壤性质。\n\n    第22组 · 土壤退化与防治\n\n  9. 土壤退化定义  \n\n    在自然环境和人类开发利用共同作用下，土壤质量和生产力下降的过程。\n\n  10. 主要类型  \n\n    沙化、盐渍化、流失、污染、肥力衰退。\n\n  11. 土壤沙化防治措施  \n\n    ①针对不同地区制定相应防治措施（控制放牧、合理用水）。\n\n    ②控制人口增长，转移剩余劳动力。\n\n    ③生物措施+工程措施（草方格固沙、滴灌造林）。\n\n    ④推动农业可持续发展。","note":null}],"guides":[{"index":1,"html":"<h2>历史复盘清单 1<\/h2>\n<div class='table-wrap'><table><thead><tr><th>章节<\/th><th>用时<\/th><th>状态<\/th><\/tr><\/thead><tbody><tr><td>植物学 第2章 种子和幼苗<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>植物学 第3章 植物组织<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>植物生理 第10章 逆境生理<\/td><td>6min<\/td><td>□<\/td><\/tr><tr><td>植物生理 第1章 水分生理<\/td><td>6min<\/td><td>□<\/td><\/tr><tr><td>遗传学 第1章 细胞学基础<\/td><td>4min<\/td><td>□<\/td><\/tr><tr><td>遗传学 第2章 孟德尔定律<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>土壤学 第4卡 土壤水<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>土壤学 第5卡 空气与热量<\/td><td>4min<\/td><td>□<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>重点优先顺序：<\/strong><\/p>\n<ol>\n<li><strong>种子休眠原因及破除方法<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>分生组织分类 + 成熟组织五大类<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>自由水/束缚水比值与抗性关系<\/strong>（论述压轴）<\/li>\n<\/ol>\n<ol>\n<li><strong>水势组成 + 气孔运动机理<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>有丝分裂 vs 减数分裂 + 双受精<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>基因互作9:3:3:1变形<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>土壤有效水含量 = 田间持水量 − 凋萎系数<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>冷性土 vs 暖性土<\/strong><\/li>\n<\/ol>\n<p>口述为主，卡住标记。<\/p>"},{"index":2,"html":"<h2>历史复盘清单 2<\/h2>\n<div class='table-wrap'><table><thead><tr><th>章节<\/th><th>用时<\/th><th>状态<\/th><\/tr><\/thead><tbody><tr><td>植物学 第4章 根<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>植物学 第5章 茎<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>植物生理 第2章 矿质及氮素营养<\/td><td>6min<\/td><td>□<\/td><\/tr><tr><td>植物生理 第3章 光合作用<\/td><td>8min<\/td><td>□<\/td><\/tr><tr><td>遗传学 第3章 连锁遗传定律<\/td><td>6min<\/td><td>□<\/td><\/tr><tr><td>遗传学 第4章 染色体结构变异<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>土壤学 第6卡 质地与结构<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>土壤学 第7卡 胶体与阳离子交换<\/td><td>5min<\/td><td>□<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>重点优先顺序：<\/strong><\/p>\n<ol>\n<li><strong>根茎初生结构对比<\/strong>（外始式/内始式、凯氏带/厚角组织、无髓/有髓）<\/li>\n<\/ol>\n<ol>\n<li><strong>缺素症对应表<\/strong>（N/P/K/Mg/Fe/Zn/B）<\/li>\n<\/ol>\n<ol>\n<li><strong>C4比C3光合效率高的三大原因<\/strong>（论述必考）<\/li>\n<\/ol>\n<ol>\n<li><strong>光呼吸的场所和生理意义<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>交换值计算 + 三点测交三步法<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>四种染色体结构变异<\/strong>（缺失→假显性，倒位→交换抑制，易位→半不育）<\/li>\n<\/ol>\n<ol>\n<li><strong>团粒结构四大肥力意义<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>CEC和盐基饱和度<\/strong><\/li>\n<\/ol>\n<p>口述为主，卡住标记。<\/p>"},{"index":3,"html":"<h2>历史复盘清单 3<\/h2>\n<div class='table-wrap'><table><thead><tr><th>章节<\/th><th>用时<\/th><th>状态<\/th><\/tr><\/thead><tbody><tr><td>植物学 第6章 叶<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>植物学 第7章 营养器官变态<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>植物生理 第4章 呼吸作用<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>植物生理 第5章 同化物运输<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>遗传学 第5章 数目变异<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>遗传学 第6章 微生物遗传<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>土壤学 第6卡 质地与结构<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>土壤学 第7卡 胶体与阳离子交换<\/td><td>5min<\/td><td>□<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>重点优先顺序：<\/strong><\/p>\n<ol>\n<li><strong>同源器官 vs 同功器官<\/strong>（每年必考）<\/li>\n<\/ol>\n<ol>\n<li><strong>马铃薯是块茎、甘薯是块根<\/strong>（经典陷阱）<\/li>\n<\/ol>\n<ol>\n<li><strong>C4 vs C3植物叶结构<\/strong>（花环形结构）<\/li>\n<\/ol>\n<ol>\n<li><strong>PPP途径的生理意义<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>压力流动学说 + 同化物分配三大规律<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>普通小麦AABBDD=异源六倍体<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>细菌遗传三种方式<\/strong>（转化/接合/转导）<\/li>\n<\/ol>\n<ol>\n<li><strong>CEC和盐基饱和度<\/strong><\/li>\n<\/ol>\n<p>口述为主，卡住标记。<\/p>"},{"index":4,"html":"<h2>历史复盘清单 4<\/h2>\n<div class='table-wrap'><table><thead><tr><th>章节<\/th><th>用时<\/th><th>状态<\/th><\/tr><\/thead><tbody><tr><td>植物学 第8章 花<\/td><td>6min<\/td><td>□<\/td><\/tr><tr><td>植物学 第9章 果实和种子<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>植物生理 第6章 生长物质<\/td><td>6min<\/td><td>□<\/td><\/tr><tr><td>植物生理 第7章 生长生理<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>遗传学 第7章 细胞质遗传<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>遗传学 第1章 细胞学基础<\/td><td>4min<\/td><td>□<\/td><\/tr><tr><td>土壤学 第8卡 酸碱性<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>土壤学 第9卡 养分与氮磷钾循环<\/td><td>5min<\/td><td>□<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>重点优先顺序：<\/strong><\/p>\n<ol>\n<li><strong>双受精的3条生物学意义<\/strong>（论述得分句）<\/li>\n<\/ol>\n<ol>\n<li><strong>五大激素核心功能<\/strong>（IAA/GA/CTK/ABA/ETH）<\/li>\n<\/ol>\n<ol>\n<li><strong>顶端优势与根冠比<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>三系配套基因型<\/strong>（S(rr)=不育，N(rr)=保持系，N(RR)=恢复系）<\/li>\n<\/ol>\n<ol>\n<li><strong>有丝分裂 vs 减数分裂 + 双受精<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>活性酸 vs 潜性酸<\/strong>（强度指标 vs 容量指标）<\/li>\n<\/ol>\n<ol>\n<li><strong>氮的转化过程<\/strong>（氨化/硝化/反硝化）<\/li>\n<\/ol>\n<p>口述为主，卡住标记。<\/p>"},{"index":5,"html":"<h2>历史复盘清单 5<\/h2>\n<div class='table-wrap'><table><thead><tr><th>章节<\/th><th>用时<\/th><th>状态<\/th><\/tr><\/thead><tbody><tr><td>植物学 第10章 植物类群与分类<\/td><td>6min<\/td><td>□<\/td><\/tr><tr><td>植物学 第1章 植物细胞<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>土壤学 第10卡 污染与退化<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>土壤学 第1卡 概念与功能<\/td><td>4min<\/td><td>□<\/td><\/tr><tr><td>遗传学 第2章 孟德尔定律<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>遗传学 第3章 连锁遗传定律<\/td><td>6min<\/td><td>□<\/td><\/tr><tr><td>植物生理 第8章 生殖生理<\/td><td>6min<\/td><td>□<\/td><\/tr><tr><td>植物生理 第9章 成熟与衰老<\/td><td>5min<\/td><td>□<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>重点优先顺序：<\/strong><\/p>\n<ol>\n<li><strong>四大高等植物对比<\/strong>（苔藓/蕨类/裸子/被子）<\/li>\n<\/ol>\n<ol>\n<li><strong>重点科识别特征<\/strong>（十字花科/豆科/菊科/禾本科）<\/li>\n<\/ol>\n<ol>\n<li><strong>双受精的3条生物学意义<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>光周期应用引种口诀<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>基因互作9:3:3:1变形<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>交换值计算 + 三点测交三步法<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>果实成熟六大变化<\/strong>（甜软酸涩香味艳）<\/li>\n<\/ol>\n<ol>\n<li><strong>土壤污染四大特性 + 五大成土因素<\/strong><\/li>\n<\/ol>\n<p>口述为主，卡住标记。<\/p>"},{"index":6,"html":"<h2>历史复盘清单 6<\/h2>\n<div class='table-wrap'><table><thead><tr><th>章节<\/th><th>用时<\/th><th>状态<\/th><\/tr><\/thead><tbody><tr><td>植物学 第2章 种子和幼苗<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>植物学 第3章 植物组织<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>植物生理 第8章 生殖生理<\/td><td>6min<\/td><td>□<\/td><\/tr><tr><td>植物生理 第9章 成熟与衰老<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>遗传学 第2章 孟德尔定律<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>遗传学 第3章 连锁遗传定律<\/td><td>6min<\/td><td>□<\/td><\/tr><tr><td>土壤学 第10卡 污染与退化<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>土壤学 第1卡 概念与功能<\/td><td>4min<\/td><td>□<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>重点优先顺序：<\/strong><\/p>\n<ol>\n<li><strong>种子休眠原因及破除方法<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>分生组织分类 + 成熟组织五大类<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>双受精的3条生物学意义<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>光周期应用引种口诀<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>果实成熟六大变化<\/strong>（甜软酸涩香味艳）<\/li>\n<\/ol>\n<ol>\n<li><strong>基因互作9:3:3:1变形<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>交换值计算 + 三点测交三步法<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>土壤污染四大特性 + 五大成土因素<\/strong><\/li>\n<\/ol>\n<p>口述为主，卡住标记。<\/p>"},{"index":7,"html":"<h2>历史复盘清单 7<\/h2>\n<div class='table-wrap'><table><thead><tr><th>章节<\/th><th>用时<\/th><th>状态<\/th><\/tr><\/thead><tbody><tr><td>植物学 第4章 根<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>植物学 第5章 茎<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>植物生理 第10章 逆境生理<\/td><td>6min<\/td><td>□<\/td><\/tr><tr><td>植物生理 第1章 水分生理<\/td><td>6min<\/td><td>□<\/td><\/tr><tr><td>遗传学 第4章 结构变异<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>遗传学 第5章 数目变异<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>土壤学 第2卡 矿物质与粘土矿物<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>土壤学 第3卡 有机质与腐殖质<\/td><td>5min<\/td><td>□<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>重点优先顺序：<\/strong><\/p>\n<ol>\n<li><strong>根茎初生结构对比<\/strong>（外始式/内始式、凯氏带/厚角组织、无髓/有髓）<\/li>\n<\/ol>\n<ol>\n<li><strong>自由水/束缚水比值与抗性关系<\/strong>（论述压轴）<\/li>\n<\/ol>\n<ol>\n<li><strong>水势组成 + 气孔运动机理<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>四种染色体结构变异<\/strong>（缺失→假显性，倒位→交换抑制，易位→半不育）<\/li>\n<\/ol>\n<ol>\n<li><strong>普通小麦AABBDD=异源六倍体<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>同晶替代与粘土矿物对比<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>胡敏酸 vs 富里酸对比<\/strong><\/li>\n<\/ol>\n<p>口述为主，卡住标记。<\/p>"},{"index":8,"html":"<h2>历史复盘清单 8<\/h2>\n<div class='table-wrap'><table><thead><tr><th>章节<\/th><th>用时<\/th><th>状态<\/th><\/tr><\/thead><tbody><tr><td>植物学 第6章 叶<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>植物学 第7章 营养器官变态<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>植物生理 第2章 矿质及氮素营养<\/td><td>6min<\/td><td>□<\/td><\/tr><tr><td>植物生理 第3章 光合作用<\/td><td>8min<\/td><td>□<\/td><\/tr><tr><td>遗传学 第6章 微生物遗传<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>遗传学 第7章 细胞质遗传<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>土壤学 第4卡 土壤水<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>土壤学 第5卡 空气与热量<\/td><td>4min<\/td><td>□<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>重点优先顺序：<\/strong><\/p>\n<ol>\n<li><strong>同源器官 vs 同功器官<\/strong>（每年必考）<\/li>\n<\/ol>\n<ol>\n<li><strong>马铃薯是块茎、甘薯是块根<\/strong>（经典陷阱）<\/li>\n<\/ol>\n<ol>\n<li><strong>C4 vs C3植物叶结构<\/strong>（花环形结构）<\/li>\n<\/ol>\n<ol>\n<li><strong>缺素症对应表<\/strong>（N/P/K/Mg/Fe/Zn/B）<\/li>\n<\/ol>\n<ol>\n<li><strong>C4比C3光合效率高的三大原因<\/strong>（论述必考）<\/li>\n<\/ol>\n<ol>\n<li><strong>三系配套基因型<\/strong>（S(rr)=不育，N(rr)=保持系，N(RR)=恢复系）<\/li>\n<\/ol>\n<ol>\n<li><strong>土壤有效水含量 = 田间持水量 − 凋萎系数<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>冷性土 vs 暖性土<\/strong><\/li>\n<\/ol>\n<p>口述为主，卡住标记。<\/p>"},{"index":9,"html":"<h2>历史复盘清单 9<\/h2>\n<div class='table-wrap'><table><thead><tr><th>章节<\/th><th>用时<\/th><th>状态<\/th><\/tr><\/thead><tbody><tr><td>植物学 第8章 花<\/td><td>6min<\/td><td>□<\/td><\/tr><tr><td>植物学 第9章 果实和种子<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>植物生理 第4章 呼吸作用<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>植物生理 第5章 同化物运输<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>遗传学 第1章 细胞学基础<\/td><td>4min<\/td><td>□<\/td><\/tr><tr><td>遗传学 第2章 孟德尔定律<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>土壤学 第6卡 质地与结构<\/td><td>5min<\/td><td>□<\/td><\/tr><tr><td>土壤学 第7卡 胶体与阳离子交换<\/td><td>5min<\/td><td>□<\/td><\/tr><\/tbody><\/table><\/div>\n<p><strong>重点优先顺序：<\/strong><\/p>\n<ol>\n<li><strong>双受精的3条生物学意义<\/strong>（论述得分句）<\/li>\n<\/ol>\n<ol>\n<li><strong>六种特殊雄蕊类型<\/strong>（四强雄蕊+二体雄蕊）<\/li>\n<\/ol>\n<ol>\n<li><strong>果实类型对应代表植物<\/strong>（大豆荚果、油菜角果、水稻颖果）<\/li>\n<\/ol>\n<ol>\n<li><strong>呼吸商 + 呼吸跃变 + 无氧呼吸伤害<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>压力流动学说 + 同化物分配三大规律<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>有丝分裂 vs 减数分裂 + 双受精<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>基因互作9:3:3:1变形<\/strong><\/li>\n<\/ol>\n<ol>\n<li><strong>团粒结构四大肥力意义 + CEC和盐基饱和度<\/strong><\/li>\n<\/ol>\n<p>口述为主，卡住标记。<\/p>"}],"corrections":[{"title":"必需元素数量","body":"植物生理学第2章原卡片写“微量元素7种”，但表中实际列出 Fe、Mn、B、Zn、Cu、Mo、Cl、Ni 共8种。交互页面已把数量校正为8种。"},{"title":"十字花科花程式","body":"原卡片把花萼与雄蕊写成合生。更常见的写法是 `* ⚥ K2+2 C4 A2+4 G(2:1:∞)`，其中花萼和雄蕊分离。具体符号以下划线、括号等格式以本校教材为准。"},{"title":"周皮细胞状态","body":"周皮由木栓层、木栓形成层和栓内层组成。木栓层细胞通常死亡，木栓形成层与栓内层是活细胞。"},{"title":"细胞壁功能","body":"细胞壁提供机械支持、限制原生质体过度吸水并参与识别和运输，但不是半透膜，不能写作“渗透屏障”。"},{"title":"细胞质遗传","body":"细胞质遗传的行为通常不符合孟德尔规律，多数高等植物表现为母系遗传，但这两个概念不等同。植物线粒体基因组可以含有重复序列。"},{"title":"同晶替代","body":"同晶替代要求离子半径和配位性质相近，电价可以不同。替代造成的电荷差异可产生永久电荷。"},{"title":"真题年份与“必考”","body":"分享中标注的真题年份、“原题”“每年必考”等内容未在本页面逐项核验，只能作为复习优先级提示，不能当作官方命题结论。"}],"sourceUrl":"https://chat.deepseek.com/share/6stz4eu2760mwl9lbm","sourceExtractedOn":"2026-10-26","generatedOn":"2026-11-10"};
+    const STORAGE_KEY = "agronomy-review-state-v2";
+    const chapterMap = new Map(DATA.chapters.map((chapter) => [chapter.id, chapter]));
+    const subjectMap = new Map(DATA.subjects.map((subject) => [subject, []]));
+    for (const chapter of DATA.chapters) subjectMap.get(chapter.subject).push(chapter);
+
+    const restored = (() => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        return {
+          selected: Array.isArray(parsed.selected)
+            ? parsed.selected.filter((id) => chapterMap.has(id))
+            : [],
+          mastered: Array.isArray(parsed.mastered)
+            ? parsed.mastered.filter((id) => chapterMap.has(id))
+            : [],
+          focusMode: Boolean(parsed.focusMode),
+          fontSize: Number.isFinite(parsed.fontSize)
+            ? Math.min(24, Math.max(14, parsed.fontSize))
+            : 17,
+        };
+      } catch {
+        return { selected: [], mastered: [], focusMode: false, fontSize: 17 };
+      }
+    })();
+
+    const state = {
+      selected: new Set(restored.selected),
+      mastered: new Set(restored.mastered),
+      query: "",
+      view: "cards",
+      focusMode: restored.focusMode && restored.selected.length > 0,
+      fontSize: restored.fontSize,
+    };
+
+    const elements = {
+      tree: document.getElementById("chapterTree"),
+      search: document.getElementById("searchInput"),
+      searchCount: document.getElementById("searchCount"),
+      selectedCount: document.getElementById("selectedCount"),
+      selectedMinutes: document.getElementById("selectedMinutes"),
+      selectionNumber: document.getElementById("selectionNumber"),
+      selectionChips: document.getElementById("selectionChips"),
+      cardContent: document.getElementById("cardContent"),
+      guidesContent: document.getElementById("guidesContent"),
+      cardsView: document.getElementById("cardsView"),
+      guidesView: document.getElementById("guidesView"),
+      masteryProgress: document.getElementById("masteryProgress"),
+      masteryProgressBar: document.getElementById("masteryProgressBar"),
+      masteryLabel: document.getElementById("masteryLabel"),
+      jumpFirst: document.getElementById("jumpFirst"),
+      startFocusSidebar: document.getElementById("startFocusSidebar"),
+      focusCount: document.getElementById("focusCount"),
+      fontSizeLabel: document.getElementById("fontSizeLabel"),
+      correctionsDialog: document.getElementById("correctionsDialog"),
+      correctionsContent: document.getElementById("correctionsContent"),
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            selected: [...state.selected],
+            mastered: [...state.mastered],
+            focusMode: state.focusMode,
+            fontSize: state.fontSize,
+          })
+        );
+      } catch {
+        // Persistence is optional; the page still works without localStorage.
+      }
+    }
+
+    function escapeHtml(value) {
+      return value
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function chapterLabel(chapter) {
+      return `第${chapter.number}${chapter.unit} ${chapter.title}`;
+    }
+
+    function renderTree() {
+      const query = state.query.trim().toLocaleLowerCase("zh-CN");
+      let visibleCount = 0;
+      elements.tree.innerHTML = DATA.subjects.map((subject) => {
+        const chapters = subjectMap.get(subject);
+        const visible = chapters.filter((chapter) => {
+          const haystack = `${chapter.subject} ${chapter.number} ${chapter.title} ${chapter.plain}`
+            .toLocaleLowerCase("zh-CN");
+          return !query || haystack.includes(query);
+        });
+        visibleCount += visible.length;
+        if (!visible.length) return "";
+        const allSelected = visible.every((chapter) => state.selected.has(chapter.id));
+        return `
+          <section class="subject-block" data-subject="${escapeHtml(subject)}">
+            <div class="subject-heading">
+              <div class="subject-name"><span class="subject-dot"></span>${escapeHtml(subject)}</div>
+              <button class="subject-select" type="button" data-subject-select="${escapeHtml(subject)}">
+                ${allSelected ? "取消本组" : "选择本组"}
+              </button>
+            </div>
+            <div class="chapter-list">
+              ${visible.map((chapter) => {
+                const selected = state.selected.has(chapter.id);
+                const mastered = state.mastered.has(chapter.id);
+                return `
+                  <label class="chapter-row ${selected ? "selected" : ""}">
+                    <input type="checkbox" data-chapter-toggle="${chapter.id}" ${selected ? "checked" : ""}>
+                    <span>
+                      <span class="chapter-row-title">${escapeHtml(chapterLabel(chapter))}</span>
+                      <span class="chapter-row-meta">${chapter.minutes} 分钟</span>
+                    </span>
+                    <span class="mastered-dot ${mastered ? "on" : ""}" title="${mastered ? "已掌握" : "未标记"}" aria-label="${mastered ? "已掌握" : "未标记"}"></span>
+                  </label>
+                `;
+              }).join("")}
+            </div>
+          </section>
+        `;
+      }).join("");
+      elements.searchCount.textContent = query ? `${visibleCount}` : "";
+    }
+
+    function selectedChapters() {
+      return DATA.chapters.filter((chapter) => state.selected.has(chapter.id));
+    }
+
+    function applyFontSize() {
+      document.documentElement.style.setProperty("--reading-size", `${state.fontSize}px`);
+      elements.fontSizeLabel.textContent = `${state.fontSize} px`;
+    }
+
+    function enterFocusMode() {
+      if (!state.selected.size) return;
+      state.focusMode = true;
+      state.view = "cards";
+      saveState();
+      renderView();
+      renderAll();
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    function exitFocusMode() {
+      state.focusMode = false;
+      saveState();
+      renderAll();
+      requestAnimationFrame(() => elements.search.focus());
+    }
+
+    function renderStats() {
+      const selected = selectedChapters();
+      const minutes = selected.reduce((total, chapter) => total + chapter.minutes, 0);
+      elements.selectedCount.textContent = selected.length;
+      elements.selectedMinutes.textContent = `${minutes} 分钟`;
+      elements.selectionNumber.textContent = selected.length;
+      elements.jumpFirst.hidden = selected.length === 0;
+      elements.startFocusSidebar.disabled = selected.length === 0;
+      elements.startFocusSidebar.textContent = selected.length
+        ? `完成选择 · 开始复盘（${selected.length}章）`
+        : "请先选择章节";
+      elements.focusCount.textContent = selected.length ? `已选 ${selected.length} 章` : "";
+      elements.masteryProgressBar.style.width = `${(state.mastered.size / DATA.chapters.length) * 100}%`;
+      elements.masteryProgress.setAttribute("aria-valuenow", state.mastered.size);
+      elements.masteryLabel.textContent = `已掌握 ${state.mastered.size} / ${DATA.chapters.length}`;
+      elements.selectionChips.innerHTML = selected.map((chapter) => `
+        <a class="selection-chip" href="#${chapter.id}">${escapeHtml(chapter.subject)} · 第${chapter.number}${chapter.unit}</a>
+      `).join("");
+    }
+
+    function emptyState() {
+      return `
+        <div class="empty">
+          <div class="empty-inner">
+            <div class="empty-number">37</div>
+            <h2>自由选择今天要复盘的内容</h2>
+            <p>可以只选一章，也可以按科目或全部选择。每一章都会按完整卡片展示。</p>
+            <div class="subject-overview">
+              ${DATA.subjects.map((subject) => `<span class="subject-pill">${escapeHtml(subject)} ${DATA.subjectCounts[subject]} 章</span>`).join("")}
+            </div>
+            <button class="primary-btn" type="button" id="emptySelectAll">查看全部 37 张卡片</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCards() {
+      const selected = selectedChapters();
+      if (!selected.length) {
+        elements.cardContent.innerHTML = emptyState();
+        document.getElementById("emptySelectAll")?.addEventListener("click", () => {
+          state.selected = new Set(DATA.chapters.map((chapter) => chapter.id));
+          saveState();
+          renderAll();
+          enterFocusMode();
+        });
+        return;
+      }
+      const groups = DATA.subjects.map((subject, groupIndex) => {
+        const chapters = selected.filter((chapter) => chapter.subject === subject);
+        if (!chapters.length) return "";
+        const groupMinutes = chapters.reduce((total, chapter) => total + chapter.minutes, 0);
+        return `
+          <section class="subject-reading-block" aria-labelledby="reading-subject-${groupIndex}">
+            <header class="subject-reading-head">
+              <div class="subject-reading-title-wrap">
+                <span class="subject-index">${String(groupIndex + 1).padStart(2, "0")}</span>
+                <h2 class="subject-reading-title" id="reading-subject-${groupIndex}">${escapeHtml(subject)}</h2>
+              </div>
+              <div class="subject-reading-meta">${chapters.length}章 · 约 ${groupMinutes} 分钟</div>
+            </header>
+            ${chapters.map((chapter) => `
+              <article class="card" id="${chapter.id}">
+                <header class="card-head">
+                  <div class="card-kicker">
+                    <span class="badge">${escapeHtml(chapter.subject)}</span>
+                    <span class="time-label">第${chapter.number}${chapter.unit} · 预计 ${chapter.minutes} 分钟</span>
+                  </div>
+                  <h3 class="card-title">${escapeHtml(chapter.title)}</h3>
+                  <div class="card-actions">
+                    <label class="mastery-toggle">
+                      <input type="checkbox" data-mastery-toggle="${chapter.id}" ${state.mastered.has(chapter.id) ? "checked" : ""}>
+                      已掌握
+                    </label>
+                    <button class="mini-btn" type="button" data-copy="${chapter.id}">复制卡片</button>
+                    <button class="mini-btn" type="button" data-remove="${chapter.id}">移出所选</button>
+                  </div>
+                </header>
+                ${chapter.note ? `<div class="card-note"><strong>校对提示：</strong>${escapeHtml(chapter.note)}</div>` : ""}
+                <div class="card-body">${chapter.html}</div>
+              </article>
+            `).join("")}
+          </section>
+        `;
+      }).join("");
+      elements.cardContent.innerHTML = groups;
+    }
+
+    function renderGuides() {
+      elements.guidesContent.innerHTML = DATA.guides.map((guide, index) => `
+        <details class="guide-card" ${index === 0 ? "open" : ""}>
+          <summary>历史复盘清单 ${guide.index}</summary>
+          <div class="card-body">${guide.html}</div>
+        </details>
+      `).join("");
+    }
+
+    function renderCorrections() {
+      elements.correctionsContent.innerHTML = DATA.corrections.map((correction) => `
+        <section class="correction-item">
+          <h3>${escapeHtml(correction.title)}</h3>
+          <p>${escapeHtml(correction.body)}</p>
+        </section>
+      `).join("");
+    }
+
+    function renderView() {
+      const cards = state.view === "cards";
+      elements.cardsView.hidden = !cards;
+      elements.guidesView.hidden = cards;
+      document.querySelectorAll(".view-tab").forEach((button) => {
+        const active = button.dataset.view === state.view;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-selected", String(active));
+      });
+    }
+
+    function renderAll() {
+      if (state.focusMode && state.selected.size === 0) {
+        state.focusMode = false;
+      }
+      document.body.classList.toggle("focus-mode", state.focusMode);
+      applyFontSize();
+      renderTree();
+      renderStats();
+      renderCards();
+    }
+
+    elements.tree.addEventListener("change", (event) => {
+      const input = event.target.closest("[data-chapter-toggle]");
+      if (!input) return;
+      const id = input.dataset.chapterToggle;
+      if (input.checked) state.selected.add(id);
+      else state.selected.delete(id);
+      saveState();
+      renderAll();
+    });
+
+    elements.tree.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-subject-select]");
+      if (!button) return;
+      const subject = button.dataset.subjectSelect;
+      const visibleChapters = subjectMap.get(subject).filter((chapter) => {
+        if (!state.query.trim()) return true;
+        const haystack = `${chapter.subject} ${chapter.number} ${chapter.title} ${chapter.plain}`.toLocaleLowerCase("zh-CN");
+        return haystack.includes(state.query.trim().toLocaleLowerCase("zh-CN"));
+      });
+      const allSelected = visibleChapters.every((chapter) => state.selected.has(chapter.id));
+      for (const chapter of visibleChapters) {
+        if (allSelected) state.selected.delete(chapter.id);
+        else state.selected.add(chapter.id);
+      }
+      saveState();
+      renderAll();
+    });
+
+    elements.cardContent.addEventListener("change", (event) => {
+      const toggle = event.target.closest("[data-mastery-toggle]");
+      if (!toggle) return;
+      const id = toggle.dataset.masteryToggle;
+      if (toggle.checked) state.mastered.add(id);
+      else state.mastered.delete(id);
+      saveState();
+      renderTree();
+      renderStats();
+    });
+
+    elements.cardContent.addEventListener("click", async (event) => {
+      const copyButton = event.target.closest("[data-copy]");
+      if (copyButton) {
+        const chapter = chapterMap.get(copyButton.dataset.copy);
+        if (!chapter) return;
+        const text = `${chapter.subject} ${chapterLabel(chapter)}\n\n${document.getElementById(chapter.id).querySelector(".card-body").innerText}`;
+        try {
+          await navigator.clipboard.writeText(text);
+          copyButton.textContent = "已复制";
+          setTimeout(() => { copyButton.textContent = "复制卡片"; }, 1200);
+        } catch {
+          copyButton.textContent = "复制失败";
+          setTimeout(() => { copyButton.textContent = "复制卡片"; }, 1200);
+        }
+        return;
+      }
+      const removeButton = event.target.closest("[data-remove]");
+      if (removeButton) {
+        state.selected.delete(removeButton.dataset.remove);
+        saveState();
+        renderAll();
+      }
+    });
+
+    elements.search.addEventListener("input", () => {
+      state.query = elements.search.value;
+      renderTree();
+    });
+
+    document.getElementById("selectAll").addEventListener("click", () => {
+      state.selected = new Set(DATA.chapters.map((chapter) => chapter.id));
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("clearAll").addEventListener("click", () => {
+      state.selected.clear();
+      saveState();
+      renderAll();
+    });
+
+    document.getElementById("jumpFirst").addEventListener("click", enterFocusMode);
+    elements.startFocusSidebar.addEventListener("click", enterFocusMode);
+    document.getElementById("openDirectory").addEventListener("click", exitFocusMode);
+
+    document.getElementById("decreaseFont").addEventListener("click", () => {
+      state.fontSize = Math.max(14, state.fontSize - 1);
+      applyFontSize();
+      saveState();
+    });
+
+    document.getElementById("increaseFont").addEventListener("click", () => {
+      state.fontSize = Math.min(24, state.fontSize + 1);
+      applyFontSize();
+      saveState();
+    });
+
+    document.getElementById("printSelected").addEventListener("click", () => window.print());
+
+    document.querySelectorAll(".view-tab").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.view = button.dataset.view;
+        renderView();
+      });
+    });
+
+    document.getElementById("openCorrections").addEventListener("click", () => {
+      if (typeof elements.correctionsDialog.showModal === "function") {
+        elements.correctionsDialog.showModal();
+      } else {
+        elements.correctionsDialog.setAttribute("open", "");
+      }
+    });
+    document.getElementById("closeCorrections").addEventListener("click", () => {
+      elements.correctionsDialog.close?.();
+      elements.correctionsDialog.removeAttribute("open");
+    });
+    elements.correctionsDialog.addEventListener("click", (event) => {
+      if (event.target === elements.correctionsDialog) {
+        elements.correctionsDialog.close?.();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "/" && document.activeElement !== elements.search) {
+        event.preventDefault();
+        elements.search.focus();
+      }
+      if (event.key === "Escape" && state.focusMode) {
+        exitFocusMode();
+      }
+    });
+
+    renderGuides();
+    renderCorrections();
+    renderView();
+    renderAll();
+  </script>
+</body>
+</html>
